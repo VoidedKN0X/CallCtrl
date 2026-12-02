@@ -1,5 +1,6 @@
 package com.vknxworks.callctrl.calls
 
+import com.vknxworks.callctrl.ui.theme.pulseBackground
 import android.content.Intent
 import android.os.SystemClock
 import android.telecom.Call
@@ -98,10 +99,10 @@ fun InCallScreen(calls: List<CallInfo>, ended: CallInfo?) {
     var routes by remember { mutableStateOf(false) }
 
     if (main == null) {
-        Box(Modifier.fillMaxSize().background(CtrlColors.Background))
+        Box(Modifier.fillMaxSize().pulseBackground())
         return
     }
-    Box(Modifier.fillMaxSize().background(CtrlColors.Background)) {
+    Box(Modifier.fillMaxSize().pulseBackground()) {
         val other = calls.firstOrNull { it.call != main.call && !it.ended }
         Column(
             Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = Gutter, vertical = 16.dp),

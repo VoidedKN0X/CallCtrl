@@ -1,5 +1,6 @@
 package com.vknxworks.callctrl.ui.setup
 
+import com.vknxworks.callctrl.ui.theme.pulseBackground
 import android.app.Activity
 import android.app.NotificationManager
 import android.app.role.RoleManager
@@ -144,7 +145,7 @@ fun SetupGate(content: @Composable () -> Unit) {
 
 @Composable
 private fun Step(title: String, body: String, button: String, onButton: () -> Unit, secondary: String? = null, onSecondary: (() -> Unit)? = null) {
-    Box(Modifier.fillMaxSize().background(CtrlColors.Background).statusBarsPadding().navigationBarsPadding(), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxSize().pulseBackground().statusBarsPadding().navigationBarsPadding(), contentAlignment = Alignment.Center) {
         Column(
             Modifier.widthIn(max = 420.dp).verticalScroll(rememberScrollState()).padding(32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

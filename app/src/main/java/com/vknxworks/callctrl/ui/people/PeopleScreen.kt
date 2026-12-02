@@ -1,5 +1,6 @@
 package com.vknxworks.callctrl.ui.people
 
+import com.vknxworks.callctrl.ui.theme.pulseBackground
 import android.content.Intent
 import android.provider.ContactsContract
 import android.provider.ContactsContract.CommonDataKinds.Phone as CPhone
@@ -171,7 +172,7 @@ fun PeopleScreen() {
 
 @Composable
 private fun Header(text: String) {
-    Box(Modifier.fillMaxWidth().background(CtrlColors.Background).padding(horizontal = Gutter, vertical = 8.dp)) {
+    Box(Modifier.fillMaxWidth().pulseBackground().padding(horizontal = Gutter, vertical = 8.dp)) {
         SectionLabel(text, color = CtrlColors.AccentText)
     }
 }
