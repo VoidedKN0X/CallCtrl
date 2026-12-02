@@ -1,5 +1,6 @@
 package com.vknxworks.callctrl.ui.recents
 
+import com.vknxworks.callctrl.ui.theme.PulseRingHero
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -206,6 +207,21 @@ fun RecentsScreen() {
                 modifier = Modifier.bottomClearance(),
             )
             else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+                val last = if (found == null) calls.maxByOrNull { it.date } else null
+                if (last != null) {
+                    item(key = "hero") {
+                        // Pulse: the last call's length inside one glowing ring (empty for a missed call).
+                        val who = if (last.hidden) stringResource(R.string.private_number) else last.cachedName ?: Phone.format(context, last.number)
+                        PulseRingHero(
+                            value = formatDuration(last.duration),
+                            label = stringResource(R.string.hero_last_call),
+                            fraction = if (last.missed || last.duration <= 0) 0f else 1f,
+                            line = who,
+                            sub = android.text.format.DateUtils.getRelativeTimeSpanString(last.date).toString(),
+                            modifier = Modifier.padding(bottom = 8.dp),
+                        )
+                    }
+                }
                 items(groups, key = { it.key }) { g ->
                     CallRow(
                         g,
