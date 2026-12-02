@@ -35,7 +35,7 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 - **Works with other apps:** phone number links and "Call" buttons in other apps open CallCtrl's keypad with the number filled in
 - **App lock** with its own PIN and optional fingerprint unlock (incoming calls can always be answered), and **Hide in screenshots** / **Hide in recent apps** (both off until you turn them on)
 - **English, Dutch, French and German**, following your phone's language (Android's per-app language setting lists them too)
-- **Ctrl / Signal look**, shared by every Ctrl app: dark and light, following your phone's dark theme setting, high contrast, one violet accent, Space Grotesk and JetBrains Mono; landscape, tablet and foldable layouts
+- **Ctrl / Pulse look**, shared by every Ctrl app: dark and light, following your phone's dark theme setting, high contrast, one violet accent, Instrument Sans and JetBrains Mono; landscape, tablet and foldable layouts
 
 ## Requirements
 
@@ -228,4 +228,4 @@ CallCtrl is licensed under the [GNU General Public License v3.0](LICENSE). © VK
 
 Libraries: the [Shizuku API](https://github.com/RikkaApps/Shizuku-API) (MIT licence), for call recording.
 
-Fonts, bundled in the app (nothing is downloaded): [Space Grotesk](https://github.com/floriankarsten/space-grotesk) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), both under the SIL Open Font License 1.1 ([FONT-LICENSE-SpaceGrotesk.txt](FONT-LICENSE-SpaceGrotesk.txt), [FONT-LICENSE-JetBrainsMono.txt](FONT-LICENSE-JetBrainsMono.txt)).
+Fonts, bundled in the app (nothing is downloaded): [Instrument Sans](https://github.com/Instrument/instrument-sans) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), both under the SIL Open Font License 1.1 ([FONT-LICENSE-InstrumentSans.txt](FONT-LICENSE-InstrumentSans.txt), [FONT-LICENSE-JetBrainsMono.txt](FONT-LICENSE-JetBrainsMono.txt)).

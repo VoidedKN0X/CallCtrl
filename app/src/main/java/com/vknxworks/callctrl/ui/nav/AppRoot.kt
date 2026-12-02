@@ -1,5 +1,7 @@
 package com.vknxworks.callctrl.ui.nav
 
+import com.vknxworks.callctrl.ui.theme.pulseGlow
+import com.vknxworks.callctrl.ui.theme.LocalCtrlColors
 import android.content.Intent
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
@@ -155,7 +157,7 @@ private fun MainScaffold() {
     CallConfirmDialog()
 
     CompositionLocalProvider(LocalNavigator provides navigator) {
-        BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).pulseGlow(LocalCtrlColors.current.isDark)) {
             if (maxWidth >= 600.dp) {
                 Row(Modifier.fillMaxSize()) {
                     NavigationRail(
