@@ -424,7 +424,7 @@ private fun problemText(p: RecordProblem): Int = when (p) {
 private fun SecondCall(other: CallInfo) {
     val context = LocalContext.current
     Row(
-        Modifier.fillMaxWidth().clip(CtrlShapes.Card).background(CtrlColors.Surface).border(1.dp, CtrlColors.Outline, CtrlShapes.Card).padding(14.dp),
+        Modifier.fillMaxWidth().clip(CtrlShapes.Card).border(1.dp, CtrlColors.Outline, CtrlShapes.Card).padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(Icons.Outlined.PhoneInTalk, null, Modifier.size(22.dp), tint = if (other.ringing) CtrlColors.AccentText else CtrlColors.Muted)
@@ -448,7 +448,7 @@ private fun SimChoice(main: CallInfo) {
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         accounts.forEach { a ->
             Row(
-                Modifier.fillMaxWidth().clip(CtrlShapes.Card).background(CtrlColors.Surface).border(1.dp, CtrlColors.Outline, CtrlShapes.Card)
+                Modifier.fillMaxWidth().clip(CtrlShapes.Card).border(1.dp, CtrlColors.Outline, CtrlShapes.Card)
                     .clickable { CallManager.simChosen(main.call, a.handle) }.padding(18.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
