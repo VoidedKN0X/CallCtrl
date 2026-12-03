@@ -1,4 +1,5 @@
 package com.vknxworks.callctrl.ui.nav
+import com.vknxworks.callctrl.ui.theme.islandSource
 
 import com.vknxworks.callctrl.ui.theme.pulseBackground
 import com.vknxworks.callctrl.ui.theme.PulseStatusBar
@@ -219,7 +220,7 @@ private fun PhoneLayout(navController: NavHostController, showTabs: Boolean, sel
 
 @Composable
 private fun AppNavHost(navController: NavHostController) {
-    NavHost(navController, startDestination = KeypadRoute) {
+    NavHost(navController, startDestination = KeypadRoute, modifier = Modifier.islandSource()) {
         composable<KeypadRoute> { SetupGate { WithCallBanner { KeypadScreen() } } }
         composable<RecentsRoute> { SetupGate { WithCallBanner { RecentsScreen() } } }
         composable<PeopleRoute> { SetupGate { WithCallBanner { PeopleScreen() } } }
