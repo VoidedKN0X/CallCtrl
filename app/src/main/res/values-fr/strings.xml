@@ -524,4 +524,6 @@
     <string name="island_reduce_transparency">Réduire la transparence</string>
     <string name="island_reduce_transparency_subtitle">Des panneaux pleins au lieu du verre, sans flou</string>
     <string name="hero_last_call">Dernier appel</string>
+    <!-- Easter eggs -->
+    <string name="egg_call_code">Vous vous parlez déjà à vous-même 📞</string>
 </resources>

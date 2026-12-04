@@ -523,4 +523,6 @@
     <string name="island_reduce_transparency">Reduce transparency</string>
     <string name="island_reduce_transparency_subtitle">Solid panels instead of glass, nothing blurred</string>
     <string name="hero_last_call">Last call</string>
+    <!-- Easter eggs -->
+    <string name="egg_call_code">You\'re already talking to yourself 📞</string>
 </resources>

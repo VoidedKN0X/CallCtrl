@@ -511,4 +511,6 @@
     <string name="island_reduce_transparency">Minder transparantie</string>
     <string name="island_reduce_transparency_subtitle">Effen panelen in plaats van glas, niets wazig</string>
     <string name="hero_last_call">Laatste oproep</string>
+    <!-- Easter eggs -->
+    <string name="egg_call_code">Je bent al tegen jezelf aan het praten 📞</string>
 </resources>

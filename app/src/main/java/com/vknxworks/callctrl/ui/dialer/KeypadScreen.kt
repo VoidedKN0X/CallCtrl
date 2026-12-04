@@ -1,4 +1,6 @@
 package com.vknxworks.callctrl.ui.dialer
+import com.vknxworks.callctrl.ui.theme.EggKind
+import com.vknxworks.callctrl.ui.theme.rememberEgg
 
 import android.media.AudioManager
 import android.media.ToneGenerator
@@ -82,6 +84,10 @@ fun KeypadScreen() {
     val calls by c.history.calls.collectAsStateWithLifecycle()
     val pending by c.dialNumber.collectAsStateWithLifecycle()
     var number by rememberSaveable { mutableStateOf("") }
+    // Easter egg: the secret code *#*#2255#*#* (2255 spells CALL) typed on the keypad.
+    val egg = rememberEgg()
+    val hello = stringResource(R.string.egg_call_code)
+    LaunchedEffect(number) { if (number == "*#*#2255#*#*") egg.fire(hello, EggKind.Confetti) }
     var sims by remember { mutableStateOf<List<CallAccount>?>(null) }
 
     LaunchedEffect(pending) {
