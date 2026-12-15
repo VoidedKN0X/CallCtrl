@@ -1,4 +1,6 @@
 package com.vknxworks.callctrl.ui.components
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.vknxworks.callctrl.ui.theme.islandToggle
 import com.vknxworks.callctrl.ui.theme.islandTrack
 import com.vknxworks.callctrl.ui.theme.islandBar
@@ -469,7 +471,9 @@ fun CtrlBottomBar(
     val haptics = LocalHapticFeedback.current
     val shape = CtrlShapes.Card
     // Pulse: a floating pill only as wide as its tabs, centred, translucent, with a soft shadow.
-    Box(modifier.fillMaxWidth().padding(horizontal = 20.dp), contentAlignment = Alignment.Center) {
+    // The 20 dp gutters come from where the bar is placed (AppRoot), not again here: at large text they're room for
+    // the selected tab's label.
+    Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Row(
             Modifier
                 .shadow(24.dp, RoundedCornerShape(percent = 50), ambientColor = Color.Black.copy(alpha = 0.4f), spotColor = Color.Black.copy(alpha = 0.4f))
@@ -486,7 +490,9 @@ fun CtrlBottomBar(
                 val bg by animateColorAsState(if (selected) PulseColors.TabFill else Color.Transparent, label = "tab-bg")
                 val fg by animateColorAsState(if (selected) PulseColors.TabInk else CtrlColors.Muted, label = "tab-fg")
                 Row(
-                    Modifier
+                    // The selected tab's label gives way first (big fonts, display size, long translations): the
+                    // other tabs keep their 48 dp and are never squeezed out of the bar.
+                    (if (selected) Modifier.weight(1f, fill = false) else Modifier)
                         .height(48.dp)
                         .clip(RoundedCornerShape(percent = 50))
                         .background(bg)
@@ -505,10 +511,7 @@ fun CtrlBottomBar(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(if (selected) item.selectedIcon else item.icon, null, Modifier.size(20.dp), tint = fg)
-                    if (selected) {
-                        Spacer(Modifier.width(8.dp))
-                        Text(item.label, style = MaterialTheme.typography.labelLarge, color = fg, maxLines = 1)
-                    }
+                    if (selected) TabLabel(item.label, MaterialTheme.typography.labelLarge, fg)
                 }
             }
         }
@@ -518,3 +521,25 @@ fun CtrlBottomBar(
 /** Keeps content from being hidden behind the floating bar. */
 @Composable
 fun Modifier.bottomClearance(extra: Dp = 24.dp): Modifier = padding(bottom = extra + LocalBottomClearance.current)
+
+/**
+ * The selected tab's name next to its icon, only when it fits whole in the room the bar has left (large text,
+ * display size, long translations): a cut-off "Cal…" helps nobody, and the other tabs keep their 48 dp. Decided on
+ * every layout, so it comes back as soon as there's room again. TalkBack hears the name either way.
+ */
+@Composable
+private fun TabLabel(label: String, style: androidx.compose.ui.text.TextStyle, color: Color) {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    androidx.compose.foundation.layout.BoxWithConstraints {
+        val gap = with(androidx.compose.ui.platform.LocalDensity.current) { 8.dp.roundToPx() }
+        val width = measurer.measure(label, style, maxLines = 1, softWrap = false).size.width
+        if (gap + width <= constraints.maxWidth) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Spacer(Modifier.width(8.dp))
+                Text(label, style = style, color = color, maxLines = 1, softWrap = false)
+            }
+        } else {
+            Box(Modifier.semantics { contentDescription = label })
+        }
+    }
+}

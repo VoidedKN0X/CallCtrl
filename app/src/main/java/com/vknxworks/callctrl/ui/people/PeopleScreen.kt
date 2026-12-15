@@ -129,8 +129,8 @@ fun PeopleScreen() {
         )
         when {
             !loaded -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = CtrlColors.AccentText) }
-            people.isEmpty() -> MessageView(Icons.Outlined.Contacts, stringResource(R.string.no_contacts), stringResource(R.string.no_contacts_body), modifier = Modifier.bottomClearance())
-            shown.isEmpty() -> MessageView(Icons.Outlined.Search, stringResource(R.string.search_none, query.trim()), modifier = Modifier.bottomClearance())
+            people.isEmpty() -> MessageView(Icons.Outlined.Contacts, stringResource(R.string.no_contacts), stringResource(R.string.no_contacts_body))
+            shown.isEmpty() -> MessageView(Icons.Outlined.Search, stringResource(R.string.search_none, query.trim()))
             else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
                 if (favourites.isNotEmpty()) {
                     stickyHeader(key = "h-fav", contentType = "header") { Header(stringResource(R.string.favourites)) }

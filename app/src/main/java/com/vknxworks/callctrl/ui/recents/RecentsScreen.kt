@@ -204,7 +204,6 @@ fun RecentsScreen() {
                 if (found != null) Icons.Outlined.SearchOff else Icons.Outlined.History,
                 stringResource(if (found != null) R.string.search_history_none else if (missedOnly) R.string.no_missed else R.string.no_calls),
                 if (found != null) stringResource(R.string.search_history_none_body) else null,
-                modifier = Modifier.bottomClearance(),
             )
             else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
                 val last = if (found == null) calls.maxByOrNull { it.date } else null
