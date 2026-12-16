@@ -4,6 +4,18 @@ What changed in each CallCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.13.2 (2026-12-16)
+
+Checked on a spare test phone with a debug build, made-up contacts and call history before this release was published (no calls were placed): setting CallCtrl as the phone app, the keypad, recents, contacts, Back, the app being closed by Android in the background, large text and display size, landscape, light theme and every language. Incoming and ongoing calls were not tested.
+
+### Fixed
+- **Back tapped twice quickly** (for example on Settings or the profile page) no longer closes the main screen too: it used to leave an empty screen with only the tab bar until you switched tabs.
+- **Switch explanations in Settings are never cut short.** With larger text or a longer translation they ended in "…" after three lines; they now show in full.
+
+### Changed
+- **Large text and display size:** every tab in the tab bar keeps its full size, and the selected tab shows its name only when it fits whole (otherwise just its icon). Empty and error messages keep clear of the tab bar and scroll when they don't fit.
+- **Landscape:** screens keep clear of side navigation buttons and the camera cutout on phones that have them at the side.
+
 ## v0.13.1 (2026-12-15)
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.
