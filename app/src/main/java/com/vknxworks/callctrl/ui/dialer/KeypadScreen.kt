@@ -170,7 +170,7 @@ fun KeypadScreen() {
                         overflow = TextOverflow.StartEllipsis,
                         textAlign = TextAlign.Center,
                     )
-                    known?.let { Text(it.name, style = CtrlType.Data, color = CtrlColors.AccentText, maxLines = 1) }
+                    known?.let { Text(it.name, style = CtrlType.Data, color = CtrlColors.AccentText, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 }
                 if (number.isNotEmpty()) {
                     Box(
@@ -249,7 +249,7 @@ private fun Suggestion(p: Person, typed: String, onCall: (String) -> Unit) {
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(p.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(Phone.format(context, phone.number), style = CtrlType.Data, color = CtrlColors.Muted, maxLines = 1)
+            Text(Phone.format(context, phone.number), style = CtrlType.Data, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Icon(Icons.Outlined.Call, null, Modifier.size(20.dp), tint = CtrlColors.AccentText)
     }
@@ -264,6 +264,6 @@ private fun SmallAction(icon: androidx.compose.ui.graphics.vector.ImageVector, l
     ) {
         Icon(icon, null, Modifier.size(18.dp), tint = CtrlColors.AccentText)
         Spacer(Modifier.width(8.dp))
-        Text(label, style = MaterialTheme.typography.labelLarge, color = CtrlColors.Text, maxLines = 1)
+        Text(label, style = MaterialTheme.typography.labelLarge, color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

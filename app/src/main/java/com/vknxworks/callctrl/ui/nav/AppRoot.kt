@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.ui.text.style.TextOverflow
 import com.vknxworks.callctrl.ui.theme.islandSource
 
 import com.vknxworks.callctrl.ui.theme.pulseBackground
@@ -271,7 +272,7 @@ private fun WithCallBanner(content: @Composable () -> Unit) {
                     stringResource(R.string.return_to_call, live.title),
                     style = MaterialTheme.typography.labelLarge,
                     color = CtrlColors.OnAccent,
-                    maxLines = 1,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
         }

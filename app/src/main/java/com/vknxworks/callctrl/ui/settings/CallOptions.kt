@@ -62,6 +62,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.callctrl.R
@@ -399,7 +400,7 @@ fun QuietModeScreen() {
                                     set { q -> q.copy(days = if (day in q.days) q.days - day else q.days + day) }
                                 },
                             contentAlignment = Alignment.Center,
-                        ) { Text(name, style = MaterialTheme.typography.labelLarge, color = if (on) CtrlColors.OnAccent else CtrlColors.Text, maxLines = 1) }
+                        ) { Text(name, style = MaterialTheme.typography.labelLarge, color = if (on) CtrlColors.OnAccent else CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     }
                 }
             }

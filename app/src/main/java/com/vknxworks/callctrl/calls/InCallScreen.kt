@@ -347,7 +347,7 @@ private fun Control(icon: ImageVector, label: String, on: Boolean, modifier: Mod
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Icon(icon, null, Modifier.size(24.dp), tint = fg)
-        Text(label, style = MaterialTheme.typography.labelMedium, color = fg, maxLines = 1)
+        Text(label, style = MaterialTheme.typography.labelMedium, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

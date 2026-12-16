@@ -192,7 +192,7 @@ private fun PersonRow(p: Person, onTap: () -> Unit, onLong: () -> Unit) {
             val first = p.phones.firstOrNull { it.primary } ?: p.phones.first()
             Text(
                 Phone.format(context, first.number) + if (p.phones.size > 1) "  +${p.phones.size - 1}" else "",
-                style = CtrlType.Data, color = CtrlColors.Muted, maxLines = 1,
+                style = CtrlType.Data, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
         if (p.starred) Icon(Icons.Outlined.Star, null, Modifier.size(18.dp), tint = CtrlColors.Muted)
