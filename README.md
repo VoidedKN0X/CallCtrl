@@ -10,6 +10,15 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 
 <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/VoidedKN0X/CallCtrl"><img src=".github/assets/badge_obtainium.png" alt="Get it on Obtainium" height="80"></a> <a href="https://voidedkn0x.github.io/CtrlF-Droid/"><img src=".github/assets/badge_ctrlf-droid.png" alt="Get it from our F-Droid repo" height="80"></a>
 
+## Screenshots
+
+<p>
+<img src=".github/assets/screenshots/1-recents.png" width="200" alt="Recents">
+<img src=".github/assets/screenshots/2-keypad.png" width="200" alt="Keypad">
+<img src=".github/assets/screenshots/3-contacts.png" width="200" alt="Contacts">
+<img src=".github/assets/screenshots/4-dialling.png" width="200" alt="Dialling">
+</p>
+
 ## Features
 
 - **Works fully offline.** CallCtrl doesn't have the internet permission and never goes online. It uses Android's own telephony, call log and contacts, and keeps no copy of them
