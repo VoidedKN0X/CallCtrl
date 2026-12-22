@@ -72,6 +72,12 @@ import com.vknxworks.callctrl.data.ExportCall
 import com.vknxworks.callctrl.data.ExportType
 import com.vknxworks.callctrl.data.HistoryExport
 import com.vknxworks.callctrl.data.Phone
+import com.vknxworks.callctrl.data.crypto.ProtectedFile
+import com.vknxworks.callctrl.data.crypto.ProtectedFileException
+import com.vknxworks.callctrl.data.crypto.ProtectedProblem
+import com.vknxworks.callctrl.data.crypto.ProtectingOutputStream
+import com.vknxworks.callctrl.ui.components.EnterPasswordDialog
+import com.vknxworks.callctrl.ui.components.NewPasswordDialog
 import com.vknxworks.callctrl.data.notes.CallNoteRules
 import com.vknxworks.callctrl.data.quiet.QuietHours
 import com.vknxworks.callctrl.data.quiet.QuietRules
@@ -482,44 +488,63 @@ private fun exportType(type: Int): ExportType = when (type) {
     else -> ExportType.MISSED
 }
 
-/** "Export call history" in Settings > Recents: the whole call log, with your notes and tags, as a CSV file. */
+/** The whole call log with notes and tags, as the lines of a history export. Slow: call off the main thread. */
+private suspend fun historyRows(context: Context): List<ExportCall> {
+    val c = context.container
+    val calls: List<CallEntry> = c.history.all()
+    val notes = c.notes.notes.value
+    val sims = Phone.callAccounts(context).associate { it.handle.id to it.label }
+    // Contact names by the last nine digits of their numbers: one walk through the contacts, not one look-up per call.
+    val names = HashMap<String, String>()
+    for (p in c.contacts.people.value) for (d in p.digits) if (d.isNotEmpty()) names.putIfAbsent(d.takeLast(9), p.name)
+    return calls.map { e ->
+        val digits = e.number.filter { it.isDigit() }
+        val note = notes[CallNoteRules.key(e.id, e.date)]
+        ExportCall(
+            date = e.date,
+            type = exportType(e.type),
+            number = if (e.hidden) "" else e.number,
+            name = if (e.hidden) "" else names[digits.takeLast(9)] ?: e.cachedName.orEmpty(),
+            durationSeconds = e.duration,
+            sim = e.accountId?.let { sims[it] }.orEmpty(),
+            note = note?.note.orEmpty(),
+            tags = note?.tags.orEmpty(),
+        )
+    }
+}
+
+/**
+ * "Export call history" in Settings > Recents: the whole call log, with your notes and tags, as a CSV file.
+ * It asks for a password first and writes a protected file ([ProtectedFile], `.csv.enc`); an ordinary CSV for
+ * a spreadsheet is still possible, after a warning. "Open a protected export" turns a protected file back
+ * into a CSV with the password.
+ */
 @Composable
 fun HistoryExportRow() {
     val context = LocalContext.current
-    val c = context.container
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
-    val create = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
+    var askPassword by remember { mutableStateOf(false) }
+    var confirmPlain by remember { mutableStateOf(false) }
+    // Kept only between the password dialog and the file picker's answer.
+    var password by remember { mutableStateOf<CharArray?>(null) }
+
+    fun export(uri: Uri, protect: CharArray?) {
         busy = true
         scope.launch {
             val count = withContext(Dispatchers.IO) {
                 runCatching {
-                    val calls: List<CallEntry> = c.history.all()
-                    val notes = c.notes.notes.value
-                    val sims = Phone.callAccounts(context).associate { it.handle.id to it.label }
-                    // Contact names by the last nine digits of their numbers: one walk through the contacts, not one look-up per call.
-                    val names = HashMap<String, String>()
-                    for (p in c.contacts.people.value) for (d in p.digits) if (d.isNotEmpty()) names.putIfAbsent(d.takeLast(9), p.name)
-                    val rows = calls.map { e ->
-                        val digits = e.number.filter { it.isDigit() }
-                        val note = notes[CallNoteRules.key(e.id, e.date)]
-                        ExportCall(
-                            date = e.date,
-                            type = exportType(e.type),
-                            number = if (e.hidden) "" else e.number,
-                            name = if (e.hidden) "" else names[digits.takeLast(9)] ?: e.cachedName.orEmpty(),
-                            durationSeconds = e.duration,
-                            sim = e.accountId?.let { sims[it] }.orEmpty(),
-                            note = note?.note.orEmpty(),
-                            tags = note?.tags.orEmpty(),
-                        )
-                    }
+                    val rows = historyRows(context)
+                    val csv = HistoryExport.csv(rows).toByteArray(Charsets.UTF_8)
                     val stream = context.contentResolver.openOutputStream(uri, "wt") ?: error("no stream")
-                    stream.use { it.write(HistoryExport.csv(rows).toByteArray(Charsets.UTF_8)) }
+                    if (protect == null) stream.use { it.write(csv) }
+                    else ProtectingOutputStream(stream, protect).use { it.write(csv) }
                     rows.size
                 }.getOrNull()
             }
+            protect?.fill('\u0000')
+            // Nothing half-written stays behind.
+            if (count == null) withContext(Dispatchers.IO) { runCatching { android.provider.DocumentsContract.deleteDocument(context.contentResolver, uri) } }
             busy = false
             Toast.makeText(
                 context,
@@ -528,16 +553,156 @@ fun HistoryExportRow() {
             ).show()
         }
     }
+
+    val createPlain = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+        if (uri != null) export(uri, null)
+    }
+    val createProtected = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+        val pw = password
+        password = null
+        if (uri == null) {
+            pw?.fill('\u0000')
+            return@rememberLauncherForActivityResult
+        }
+        if (pw == null) {
+            // The app was restarted while the file picker was open: the password is gone, so nothing is written.
+            runCatching { android.provider.DocumentsContract.deleteDocument(context.contentResolver, uri) }
+            Toast.makeText(context, R.string.history_export_failed, Toast.LENGTH_LONG).show()
+            return@rememberLauncherForActivityResult
+        }
+        export(uri, pw)
+    }
     GroupRow(
         stringResource(R.string.history_export),
         stringResource(if (busy) R.string.history_exporting else R.string.history_export_sub),
         icon = Icons.Outlined.FileUpload,
-        onClick = if (busy) null else ({
-            AppLock.expectReturn()
-            runCatching { create.launch(HistoryExport.fileName(System.currentTimeMillis())) }
-        }),
+        onClick = if (busy) null else ({ askPassword = true }),
     )
+    HistoryOpenProtectedRow()
+    if (askPassword) {
+        NewPasswordDialog(
+            title = stringResource(R.string.history_export),
+            body = stringResource(R.string.history_protect_body),
+            confirm = stringResource(R.string.history_export_confirm),
+            onDismiss = { askPassword = false },
+            plainLabel = stringResource(R.string.protect_plain),
+            onPlain = { askPassword = false; confirmPlain = true },
+        ) { pw ->
+            askPassword = false
+            password = pw
+            AppLock.expectReturn()
+            runCatching { createProtected.launch(HistoryExport.fileName(System.currentTimeMillis()) + ProtectedFile.EXTENSION) }
+        }
+    }
+    if (confirmPlain) {
+        ConfirmDialog(
+            title = stringResource(R.string.protect_plain_title),
+            body = stringResource(R.string.history_plain_body),
+            confirm = stringResource(R.string.protect_plain),
+            onDismiss = { confirmPlain = false },
+        ) {
+            confirmPlain = false
+            AppLock.expectReturn()
+            runCatching { createPlain.launch(HistoryExport.fileName(System.currentTimeMillis())) }
+        }
+    }
 }
+
+/** "Open a protected export": pick a `.csv.enc` file, give its password, and save the CSV inside it. */
+@Composable
+private fun HistoryOpenProtectedRow() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var sealed by remember { mutableStateOf<ByteArray?>(null) }
+    var name by remember { mutableStateOf("") }
+    var plain by remember { mutableStateOf<ByteArray?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+
+    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+        val bytes = plain
+        plain = null
+        if (uri == null || bytes == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                runCatching { (context.contentResolver.openOutputStream(uri, "wt") ?: error("no stream")).use { it.write(bytes) } }.isSuccess
+            }
+            Toast.makeText(context, if (ok) R.string.history_opened_saved else R.string.history_export_failed, Toast.LENGTH_LONG).show()
+        }
+    }
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val read = withContext(Dispatchers.IO) {
+                runCatching {
+                    val display = context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                        if (c.moveToFirst()) c.getString(0) else null
+                    }
+                    val bytes = context.contentResolver.openInputStream(uri)?.use { input ->
+                        // A call-history export is small; refuse anything absurd instead of filling the memory.
+                        val buf = java.io.ByteArrayOutputStream()
+                        val chunk = ByteArray(64 * 1024)
+                        while (true) {
+                            val n = input.read(chunk)
+                            if (n < 0) break
+                            buf.write(chunk, 0, n)
+                            if (buf.size() > MAX_PROTECTED_EXPORT) error("too big")
+                        }
+                        buf.toByteArray()
+                    }
+                    bytes to display
+                }.getOrNull()
+            }
+            val bytes = read?.first
+            if (bytes == null || !ProtectedFile.isProtected(bytes)) {
+                Toast.makeText(context, R.string.history_not_protected, Toast.LENGTH_LONG).show()
+                return@launch
+            }
+            name = (read.second ?: "CallCtrl-history.csv").removeSuffix(ProtectedFile.EXTENSION).let { if (it.endsWith(".csv", true)) it else "$it.csv" }
+            error = null
+            sealed = bytes
+        }
+    }
+    GroupRow(
+        stringResource(R.string.history_open_protected),
+        stringResource(R.string.history_open_protected_sub),
+        icon = Icons.Outlined.Lock,
+        onClick = {
+            AppLock.expectReturn()
+            runCatching { pick.launch(arrayOf("*/*")) }
+        },
+    )
+    sealed?.let { file ->
+        EnterPasswordDialog(
+            title = stringResource(R.string.history_open_protected),
+            body = stringResource(R.string.history_open_body),
+            confirm = stringResource(R.string.history_open_confirm),
+            error = error,
+            busy = busy,
+            onDismiss = { sealed = null; error = null },
+        ) { pw ->
+            busy = true
+            error = null
+            scope.launch {
+                val result = withContext(Dispatchers.Default) { runCatching { ProtectedFile.open(file, pw) } }
+                pw.fill('\u0000')
+                busy = false
+                val opened = result.getOrNull()
+                if (opened != null) {
+                    sealed = null
+                    plain = opened
+                    AppLock.expectReturn()
+                    runCatching { save.launch(name) }
+                } else {
+                    val problem = (result.exceptionOrNull() as? ProtectedFileException)?.problem
+                    error = context.getString(if (problem == ProtectedProblem.WRONG_PASSWORD) R.string.protect_wrong_password else R.string.protect_damaged)
+                }
+            }
+        }
+    }
+}
+
+private const val MAX_PROTECTED_EXPORT = 64 * 1024 * 1024
 
 // ======================================================================== settings file
 

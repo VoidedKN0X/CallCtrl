@@ -322,6 +322,8 @@
     <string name="rec_problem_not_ready">Appel non enregistré</string>
     <string name="rec_problem_not_ready_text">Shizuku n\'est pas démarré, ou CallCtrl n\'y est pas autorisé. Voir Paramètres > Appli Téléphone > Enregistrement des appels.</string>
     <string name="rec_problem_lost">Enregistrement arrêté</string>
+    <string name="rec_restart_title">Les appels ne seront pas enregistrés</string>
+    <string name="rec_restart_text">Shizuku s\'arrête quand le téléphone redémarre ou que CallCtrl est mis à jour. Relancez Shizuku pour que les appels soient de nouveau enregistrés.</string>
     <string name="rec_problem_lost_text">Shizuku s\'est arrêté pendant l\'appel. Ce qui a été enregistré jusque-là est conservé.</string>
     <string name="rec_problem_refused">Appel non enregistré</string>
     <string name="rec_problem_refused_text">Votre téléphone n\'a pas partagé l\'audio de l\'appel. CallCtrl n\'enregistre jamais le micro à la place.</string>
@@ -452,7 +454,7 @@
 
     <!-- History export -->
     <string name="history_export">Exporter l\'historique des appels</string>
-    <string name="history_export_sub">Chaque appel avec vos notes et tags, en fichier CSV pour un tableur. Le fichier n\'est pas chiffré</string>
+    <string name="history_export_sub">Chaque appel avec vos notes et tags, en fichier CSV. Vous choisissez un mot de passe pour le protéger</string>
     <string name="history_exporting">Exportation…</string>
     <plurals name="history_exported">
         <item quantity="one">%1$d appel exporté</item>
@@ -526,4 +528,22 @@
     <string name="hero_last_call">Dernier appel</string>
     <!-- Easter eggs -->
     <string name="egg_call_code">Vous vous parlez déjà à vous-même 📞</string>
+    <string name="protect_password">Mot de passe</string>
+    <string name="protect_password_repeat">Même mot de passe à nouveau</string>
+    <string name="protect_password_short">Utilisez au moins 8 caractères</string>
+    <string name="protect_password_mismatch">Les mots de passe ne correspondent pas</string>
+    <string name="protect_plain">Sans mot de passe</string>
+    <string name="protect_plain_title">Enregistrer sans protection ?</string>
+    <string name="protect_wrong_password">Mot de passe incorrect</string>
+    <string name="protect_damaged">Ce fichier est endommagé ou incomplet</string>
+    <string name="protect_working">Ouverture…</string>
+    <string name="history_protect_body">Choisissez un mot de passe pour le fichier, au moins 8 caractères. Notez-le : sans lui, le fichier ne peut pas être ouvert, même par vous. Pour le lire plus tard, utilisez « Ouvrir une exportation protégée ».</string>
+    <string name="history_export_confirm">Exporter</string>
+    <string name="history_plain_body">Toute personne qui obtient le fichier peut lire vos appels, noms, numéros et notes. Ne le faites que pour l\'ouvrir dans un tableur, puis supprimez le fichier.</string>
+    <string name="history_open_protected">Ouvrir une exportation protégée</string>
+    <string name="history_open_protected_sub">Retransformer une exportation protégée par mot de passe en fichier CSV pour un tableur</string>
+    <string name="history_open_body">Saisissez le mot de passe qui protège cette exportation. Vous choisissez ensuite où enregistrer le fichier CSV ; ce fichier-là n\'est pas protégé.</string>
+    <string name="history_open_confirm">Ouvrir</string>
+    <string name="history_opened_saved">Enregistré en fichier CSV</string>
+    <string name="history_not_protected">Ce n\'est pas une exportation CallCtrl protégée par mot de passe</string>
 </resources>

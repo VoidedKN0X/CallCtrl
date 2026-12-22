@@ -322,6 +322,8 @@
     <string name="rec_problem_not_ready">Anruf nicht aufgenommen</string>
     <string name="rec_problem_not_ready_text">Shizuku läuft nicht, oder CallCtrl ist darin nicht erlaubt. Siehe Einstellungen > Telefon-App > Anrufaufnahme.</string>
     <string name="rec_problem_lost">Aufnahme gestoppt</string>
+    <string name="rec_restart_title">Anrufe werden nicht aufgenommen</string>
+    <string name="rec_restart_text">Shizuku wird beendet, wenn das Telefon neu startet oder CallCtrl aktualisiert wird. Starte Shizuku erneut, dann werden Anrufe wieder aufgenommen.</string>
     <string name="rec_problem_lost_text">Shizuku wurde während des Anrufs beendet. Was bis dahin aufgenommen wurde, ist gespeichert.</string>
     <string name="rec_problem_refused">Anruf nicht aufgenommen</string>
     <string name="rec_problem_refused_text">Dein Smartphone hat das Anrufaudio nicht freigegeben. CallCtrl nimmt nie stattdessen das Mikrofon auf.</string>
@@ -452,7 +454,7 @@
 
     <!-- History export -->
     <string name="history_export">Anrufliste exportieren</string>
-    <string name="history_export_sub">Jeder Anruf mit deinen Notizen und Tags, als CSV-Datei für eine Tabellenkalkulation. Die Datei ist nicht verschlüsselt</string>
+    <string name="history_export_sub">Jeder Anruf mit deinen Notizen und Tags, als CSV-Datei. Du wählst ein Passwort, um sie zu schützen</string>
     <string name="history_exporting">Wird exportiert…</string>
     <plurals name="history_exported">
         <item quantity="one">%1$d Anruf exportiert</item>
@@ -526,4 +528,22 @@
     <string name="hero_last_call">Letzter Anruf</string>
     <!-- Easter eggs -->
     <string name="egg_call_code">Du redest schon mit dir selbst 📞</string>
+    <string name="protect_password">Passwort</string>
+    <string name="protect_password_repeat">Dasselbe Passwort noch einmal</string>
+    <string name="protect_password_short">Verwende mindestens 8 Zeichen</string>
+    <string name="protect_password_mismatch">Die Passwörter stimmen nicht überein</string>
+    <string name="protect_plain">Ohne Passwort</string>
+    <string name="protect_plain_title">Ungeschützt speichern?</string>
+    <string name="protect_wrong_password">Falsches Passwort</string>
+    <string name="protect_damaged">Diese Datei ist beschädigt oder unvollständig</string>
+    <string name="protect_working">Wird geöffnet…</string>
+    <string name="history_protect_body">Wähle ein Passwort für die Datei, mindestens 8 Zeichen. Schreib es auf: Ohne es kann die Datei nicht geöffnet werden, auch nicht von dir. Zum späteren Lesen nimm „Geschützten Export öffnen“.</string>
+    <string name="history_export_confirm">Exportieren</string>
+    <string name="history_plain_body">Jeder, der die Datei in die Hände bekommt, kann deine Anrufe, Namen, Nummern und Notizen lesen. Mach das nur, um sie in einer Tabellenkalkulation zu öffnen, und lösche die Datei danach.</string>
+    <string name="history_open_protected">Geschützten Export öffnen</string>
+    <string name="history_open_protected_sub">Einen passwortgeschützten Export wieder in eine CSV-Datei für eine Tabellenkalkulation verwandeln</string>
+    <string name="history_open_body">Gib das Passwort ein, mit dem dieser Export geschützt wurde. Danach wählst du, wo die CSV-Datei gespeichert wird; diese Datei ist nicht geschützt.</string>
+    <string name="history_open_confirm">Öffnen</string>
+    <string name="history_opened_saved">Als CSV-Datei gespeichert</string>
+    <string name="history_not_protected">Das ist kein passwortgeschützter CallCtrl-Export</string>
 </resources>

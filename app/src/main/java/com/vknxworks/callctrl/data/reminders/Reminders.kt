@@ -207,6 +207,9 @@ class ReminderReceiver : BroadcastReceiver() {
                 Thread {
                     try {
                         runBlocking { app.container.reminders.load() }
+                        // A restart stops Shizuku: say so now when calls are meant to be recorded on their own.
+                        val mode = runBlocking { app.container.settings.load().recordMode }
+                        com.vknxworks.callctrl.recording.RecordingNotifications.checkAfterRestart(app, mode)
                     } catch (e: Throwable) {
                     } finally {
                         pending.finish()

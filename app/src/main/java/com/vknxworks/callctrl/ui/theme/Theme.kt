@@ -299,7 +299,7 @@ fun CallCtrlTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable ()
             // Text and icons that don't name a colour take the theme's text colour. Without this they fall
             // back to Compose's default, black, on any screen that isn't inside a Surface (dark text on the
             // dark background). Surfaces and the Ctrl components still set their own colour for their fill.
-            CompositionLocalProvider(LocalContentColor provides palette.Text, content = content)
+            CompositionLocalProvider(LocalContentColor provides palette.Text, content = { PrivateKeyboard(content) })
         }
     }
 }

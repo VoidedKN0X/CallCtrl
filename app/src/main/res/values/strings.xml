@@ -321,6 +321,8 @@
     <string name="rec_problem_not_ready">Call not recorded</string>
     <string name="rec_problem_not_ready_text">Shizuku isn\'t running, or CallCtrl isn\'t allowed in it. See Settings > Phone app > Call recording.</string>
     <string name="rec_problem_lost">Recording stopped</string>
+    <string name="rec_restart_title">Calls won\'t be recorded</string>
+    <string name="rec_restart_text">Shizuku stops when the phone restarts or CallCtrl is updated. Start Shizuku again, then calls are recorded as before.</string>
     <string name="rec_problem_lost_text">Shizuku stopped during the call. What was recorded until then is saved.</string>
     <string name="rec_problem_refused">Call not recorded</string>
     <string name="rec_problem_refused_text">Your phone didn\'t share the call audio. CallCtrl never records the microphone instead.</string>
@@ -451,7 +453,7 @@
 
     <!-- History export -->
     <string name="history_export">Export call history</string>
-    <string name="history_export_sub">Every call with your notes and tags, as a CSV file for a spreadsheet. The file isn\'t encrypted</string>
+    <string name="history_export_sub">Every call with your notes and tags, as a CSV file. You choose a password to protect it</string>
     <string name="history_exporting">Exporting…</string>
     <plurals name="history_exported">
         <item quantity="one">%1$d call exported</item>
@@ -525,4 +527,22 @@
     <string name="hero_last_call">Last call</string>
     <!-- Easter eggs -->
     <string name="egg_call_code">You\'re already talking to yourself 📞</string>
+    <string name="protect_password">Password</string>
+    <string name="protect_password_repeat">Same password again</string>
+    <string name="protect_password_short">Use at least 8 characters</string>
+    <string name="protect_password_mismatch">The passwords don\'t match</string>
+    <string name="protect_plain">Without a password</string>
+    <string name="protect_plain_title">Save it unprotected?</string>
+    <string name="protect_wrong_password">Wrong password</string>
+    <string name="protect_damaged">This file is damaged or incomplete</string>
+    <string name="protect_working">Opening…</string>
+    <string name="history_protect_body">Choose a password for the file, at least 8 characters. Write it down: without it the file can\'t be opened, not even by you. To read it later, use \"Open a protected export\".</string>
+    <string name="history_export_confirm">Export</string>
+    <string name="history_plain_body">Anyone who gets hold of the file can read your calls, names, numbers and notes. Only do this to open it in a spreadsheet, and delete the file afterwards.</string>
+    <string name="history_open_protected">Open a protected export</string>
+    <string name="history_open_protected_sub">Turn a password-protected export back into a CSV file for a spreadsheet</string>
+    <string name="history_open_body">Type the password this export was protected with. You then choose where to save the CSV file; that file is not protected.</string>
+    <string name="history_open_confirm">Open</string>
+    <string name="history_opened_saved">Saved as a CSV file</string>
+    <string name="history_not_protected">That isn\'t a password-protected CallCtrl export</string>
 </resources>

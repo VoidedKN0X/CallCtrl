@@ -172,7 +172,7 @@ object CallNotifications {
             val callBack = callBack(context, number, 11, ID_MISSED)
             val message = PendingIntent.getActivity(
                 context, 12,
-                Intent(Intent.ACTION_SENDTO, Uri.fromParts("smsto", number, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                messageIntent(context, number),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
             // Calling from the phone's lock screen needs the phone unlocked first, so nobody can call out from it.
@@ -239,7 +239,7 @@ object CallNotifications {
         )
         val message = PendingIntent.getActivity(
             context, request + 1,
-            Intent(Intent.ACTION_SENDTO, Uri.fromParts("smsto", number, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            messageIntent(context, number),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val title = context.getString(R.string.reminder_title, who)
@@ -297,4 +297,14 @@ object CallNotifications {
             .build()
         runCatching { nm.notify(ID_SCREENED, n) }
     }
+
+    /**
+     * "Message" on a notification: opens the number in your messaging app. It goes to the phone's default SMS app
+     * by name when there is one, so no other app can put itself in between; the notification's intent can't be
+     * changed by whoever fires it (FLAG_IMMUTABLE).
+     */
+    private fun messageIntent(context: Context, number: String): Intent =
+        Intent(Intent.ACTION_SENDTO, Uri.fromParts("smsto", number, null))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            .setPackage(runCatching { android.provider.Telephony.Sms.getDefaultSmsPackage(context) }.getOrNull())
 }

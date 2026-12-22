@@ -1,0 +1,14 @@
+# The permissions CallCtrl's release APK asks for (checked in CI by .github/scripts/check-permissions.sh).
+# A change here needs a line in the README's permissions section too.
+android.permission.CALL_PHONE  # makes the calls you start
+android.permission.HIDE_OVERLAY_WINDOWS  # no other app's floating window over the lock and PIN screens
+android.permission.POST_NOTIFICATIONS  # incoming, ongoing and missed calls
+android.permission.READ_CALL_LOG  # Recents
+android.permission.READ_CONTACTS  # names for numbers, and the Contacts tab
+android.permission.READ_PHONE_STATE  # SIMs and call state
+android.permission.RECEIVE_BOOT_COMPLETED  # call-back reminders are set again after a restart; the Shizuku reminder for call recording
+android.permission.USE_BIOMETRIC  # fingerprint unlock for the app lock
+android.permission.USE_FULL_SCREEN_INTENT  # the incoming-call screen over the lock screen
+android.permission.WAKE_LOCK  # the screen turns off against your ear during a call
+android.permission.WRITE_CALL_LOG  # deleting calls from Recents
+moe.shizuku.manager.permission.API_V23  # optional call recording through Shizuku

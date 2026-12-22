@@ -77,6 +77,8 @@ import com.vknxworks.callctrl.ui.theme.Gutter
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun PeopleScreen() {
+    val peopleList = androidx.compose.foundation.lazy.rememberLazyListState()
+    com.vknxworks.callctrl.ui.nav.ScrollToTopOnReselect(com.vknxworks.callctrl.ui.nav.PeopleRoute, peopleList)
     val context = LocalContext.current
     val c = context.container
     val people by c.contacts.people.collectAsStateWithLifecycle()
@@ -131,7 +133,7 @@ fun PeopleScreen() {
             !loaded -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = CtrlColors.AccentText) }
             people.isEmpty() -> MessageView(Icons.Outlined.Contacts, stringResource(R.string.no_contacts), stringResource(R.string.no_contacts_body))
             shown.isEmpty() -> MessageView(Icons.Outlined.Search, stringResource(R.string.search_none, query.trim()))
-            else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+            else -> LazyColumn(Modifier.fillMaxSize(), state = peopleList, contentPadding = PaddingValues(bottom = 24.dp)) {
                 if (favourites.isNotEmpty()) {
                     stickyHeader(key = "h-fav", contentType = "header") { Header(stringResource(R.string.favourites)) }
                     items(favourites, key = { "f${it.id}" }, contentType = { "person" }) { p -> PersonRow(p, onTap = { tap(p) }, onLong = { openContact(context, p.lookupUri) }) }

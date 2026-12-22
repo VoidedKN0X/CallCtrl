@@ -120,6 +120,8 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun RecentsScreen() {
+    val recentsList = androidx.compose.foundation.lazy.rememberLazyListState()
+    com.vknxworks.callctrl.ui.nav.ScrollToTopOnReselect(com.vknxworks.callctrl.ui.nav.RecentsRoute, recentsList)
     val context = LocalContext.current
     val c = context.container
     val scope = rememberCoroutineScope()
@@ -205,7 +207,7 @@ fun RecentsScreen() {
                 stringResource(if (found != null) R.string.search_history_none else if (missedOnly) R.string.no_missed else R.string.no_calls),
                 if (found != null) stringResource(R.string.search_history_none_body) else null,
             )
-            else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+            else -> LazyColumn(Modifier.fillMaxSize(), state = recentsList, contentPadding = PaddingValues(bottom = 24.dp)) {
                 val last = if (found == null) calls.maxByOrNull { it.date } else null
                 if (last != null) {
                     item(key = "hero") {

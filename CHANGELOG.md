@@ -4,6 +4,24 @@ What changed in each CallCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.14.0 (2026-12-22)
+
+Checked on a spare test phone without a SIM card before this release was published: no call could be made or received there, so the call screen and a real recording were not part of this check.
+
+### Added
+- **A reminder to start Shizuku again.** Shizuku stops when the phone restarts. With recording set to start on its own (every call, numbers not in your contacts, or the contacts you picked), CallCtrl now tells you with a notification after a restart or an app update when Shizuku isn't running, instead of only when a call should already be recording.
+- **Password-protected call-history export.** Export call history now asks for a password and writes an encrypted `.csv.enc` file. **Open a protected export** turns it back into a CSV with that password. An ordinary CSV is still possible: CallCtrl then tells you first that anyone who gets the file can read it.
+- **Tapping the tab you are already on goes back to the top** of Recents and Contacts.
+
+### Changed
+- **The notes kept with a recording are encrypted too.** Who called and when is stored next to each recording; once the recording is finished that file is now encrypted like the recording itself. Notes from earlier versions are encrypted the first time the app runs, and nothing is lost when that can't be done: the file then stays as it was.
+- **The keyboard is asked not to learn** what you type in the app.
+- **Turning the phone keeps the page you were on** on wide screens.
+
+### Security
+- The **Message** button on missed-call and reminder notifications now opens the phone's default messaging app by name, so no other app can put itself in between.
+- Releases are now signed with APK Signature Scheme v3 as well as v2, with the same key, so they install over earlier versions as before. Every build also checks the app's permissions against a fixed list, checks its libraries for known vulnerabilities and checks that the app writes nothing to the system log.
+
 ## v0.13.2 (2026-12-16)
 
 Checked on a spare test phone with a debug build, made-up contacts and call history before this release was published (no calls were placed): setting CallCtrl as the phone app, the keypad, recents, contacts, Back, the app being closed by Android in the background, large text and display size, landscape, light theme and every language. Incoming and ongoing calls were not tested.

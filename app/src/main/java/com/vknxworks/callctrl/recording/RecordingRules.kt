@@ -79,6 +79,13 @@ object RecordingRules {
     /** The Record button shows on the call screen in every mode but Off. */
     fun showRecordButton(mode: RecordMode): Boolean = mode != RecordMode.OFF
 
+    /**
+     * Whether to say, after the phone restarted, that calls won't be recorded: only when CallCtrl records on its
+     * own (every call, unknown numbers or picked contacts) and Shizuku, which a restart stops, isn't running.
+     */
+    fun warnAfterRestart(mode: RecordMode, shizukuRunning: Boolean): Boolean =
+        !shizukuRunning && (mode == RecordMode.ALWAYS || mode == RecordMode.UNKNOWN || mode == RecordMode.SELECTED)
+
     /** Keeps a leading + and the digits. */
     fun normalize(number: String?): String {
         if (number.isNullOrBlank()) return ""

@@ -24,7 +24,10 @@ import java.io.IOException
 import java.io.InputStream
 import java.util.concurrent.atomic.AtomicBoolean
 
-/** What CallCtrl knows about a recording, kept next to it as `<file>.json`. */
+/**
+ * What CallCtrl knows about a recording, kept next to it as `<file>.json`. Who called and when is personal:
+ * once the recording is finished the notes file is encrypted like the recording itself (see [RecordingStore]).
+ */
 @Serializable
 data class RecordingMeta(
     val file: String,
@@ -71,8 +74,14 @@ data class Recording(val file: File, val meta: RecordingMeta) {
  * with a copy encrypted under the app's data key: in one piece up to [MAX_SEAL_BYTES] ([SealedFile]), and in
  * chunks above that ([ChunkedSealedFile]), so a long recording is sealed and opened without ever being held in
  * memory whole. Playing, sharing and "Save a copy" decrypt it again, so what leaves CallCtrl is always a normal
- * audio file. The `<file>.json` notes next to a recording are not encrypted: the list, auto-delete and the recorder read
- * and write them, also during calls, and none of that may wait for the key.
+ * audio file.
+ *
+ * The `<file>.json` notes next to a recording (number, name, times) are an ordinary file only while the call is
+ * being recorded: the recorder writes them during the call and must never wait for the key. Once the recording is
+ * finished, [sealPass] encrypts the notes the same way, in place ([SealedFile.sealInPlace]: the sealed copy is
+ * written, read back and compared before it takes the file's place), and every later change is written
+ * encrypted. Notes written by an older version are picked up by the same pass. Notes that are encrypted and
+ * can't be opened (the key is missing) are never written over; the recording then shows without a name.
  */
 class RecordingStore(private val context: Context, private val scope: CoroutineScope, private val keys: DataKeyStore) {
     val dir: File get() = File(context.filesDir, DIR).apply { mkdirs() }
@@ -92,6 +101,9 @@ class RecordingStore(private val context: Context, private val scope: CoroutineS
 
     /** Held while a recording file is sealed or deleted, so sealing never brings back a deleted recording. */
     private val fileLock = Any()
+
+    /** Held while a notes file is written or sealed, so the two never cross. */
+    private val metaLock = Any()
 
     /** Ordinary files handed to another app (Share) in this run: left as they are while that app may still read them. */
     @Volatile private var pinned: Set<String> = emptySet()
@@ -126,21 +138,59 @@ class RecordingStore(private val context: Context, private val scope: CoroutineS
 
     private fun metaFile(audio: File) = AtomicFile(File(audio.parentFile, audio.name + ".json"))
 
+    /** The notes of [audio]; null when there are none, or they are encrypted and can't be opened right now. */
     fun readMeta(audio: File): RecordingMeta? = runCatching {
         val f = metaFile(audio)
-        if (!f.baseFile.exists()) null else json.decodeFromString(RecordingMeta.serializer(), f.readFully().decodeToString())
+        if (!f.baseFile.exists()) return@runCatching null
+        val bytes = f.readFully()
+        val plain = if (!SealedFile.isSealed(bytes)) bytes else {
+            val key = keys.get(create = false) ?: return@runCatching null
+            SealedFile.open(key, bytes)
+        }
+        json.decodeFromString(RecordingMeta.serializer(), plain.decodeToString())
     }.getOrNull()
 
+    /**
+     * Saves the notes of [audio]. An ordinary file stays ordinary (the recorder's path during a call: no key is
+     * asked for); notes that are already encrypted are written encrypted again, and left alone when the key
+     * can't be had.
+     */
     fun writeMeta(audio: File, meta: RecordingMeta) {
         runCatching {
             val f = metaFile(audio)
-            val out = f.startWrite()
-            try {
-                out.write(json.encodeToString(RecordingMeta.serializer(), meta).encodeToByteArray())
-                f.finishWrite(out)
-            } catch (e: Exception) {
-                f.failWrite(out)
-                throw e
+            var bytes = json.encodeToString(RecordingMeta.serializer(), meta).encodeToByteArray()
+            synchronized(metaLock) {
+                if (f.baseFile.exists() && SealedFile.isSealed(f.baseFile)) {
+                    val key = keys.get(create = false) ?: return@runCatching
+                    bytes = SealedFile.sealChecked(key, bytes) ?: return@runCatching
+                }
+                val out = f.startWrite()
+                try {
+                    out.write(bytes)
+                    f.finishWrite(out)
+                } catch (e: Exception) {
+                    f.failWrite(out)
+                    throw e
+                }
+            }
+        }
+    }
+
+    /**
+     * Encrypts the notes of the finished recordings in [all] that are still ordinary files. One that can't be
+     * sealed stays as it is and is still read.
+     */
+    private fun sealMetas(key: ByteArray, all: List<Recording>) {
+        for (r in all) {
+            if (busy()) return
+            if (!r.meta.complete || r.file.name in inProgress) continue
+            val f = metaFile(r.file).baseFile
+            synchronized(fileLock) {
+                synchronized(metaLock) {
+                    if (r.file.isFile && f.isFile && f.length() > 0 && !SealedFile.isSealed(f)) {
+                        SealedFile.sealInPlace(key, f, File(f.parentFile, f.name + SEAL_TMP))
+                    }
+                }
             }
         }
     }
@@ -291,8 +341,12 @@ class RecordingStore(private val context: Context, private val scope: CoroutineS
                 dir.listFiles()?.forEach { if (it.name.endsWith(SEAL_TMP) && it.name.removeSuffix(SEAL_TMP) !in inProgress) it.delete() }
             }
             val pending = all.filter { sealable(it) }
-            if (pending.isEmpty()) return
+            val plainNotes = all.any { r ->
+                r.meta.complete && r.file.name !in inProgress && metaFile(r.file).baseFile.let { it.isFile && it.length() > 0 && !SealedFile.isSealed(it) }
+            }
+            if (pending.isEmpty() && !plainNotes) return
             val key = keys.get(create = true) ?: return
+            if (plainNotes) sealMetas(key, all)
             for (r in pending) {
                 if (busy()) return
                 synchronized(fileLock) {

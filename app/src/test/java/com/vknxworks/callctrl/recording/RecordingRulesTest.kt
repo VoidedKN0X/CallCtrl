@@ -206,4 +206,13 @@ class RecordingRulesTest {
         assertNull(a.feed(z, z, z.size))
         assertEquals(true, a.feed(z, z, z.size))
     }
+
+    @Test
+    fun `after a restart the warning shows only when recording starts on its own and Shizuku is not running`() {
+        for (mode in RecordMode.entries) {
+            val own = mode == RecordMode.ALWAYS || mode == RecordMode.UNKNOWN || mode == RecordMode.SELECTED
+            assertEquals(own, RecordingRules.warnAfterRestart(mode, shizukuRunning = false))
+            assertEquals(false, RecordingRules.warnAfterRestart(mode, shizukuRunning = true))
+        }
+    }
 }

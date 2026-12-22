@@ -310,6 +310,8 @@
     <string name="rec_problem_not_ready">Oproep niet opgenomen</string>
     <string name="rec_problem_not_ready_text">Shizuku draait niet, of CallCtrl is er niet in toegestaan. Zie Instellingen > Telefoon-app > Gespreksopname.</string>
     <string name="rec_problem_lost">Opname gestopt</string>
+    <string name="rec_restart_title">Oproepen worden niet opgenomen</string>
+    <string name="rec_restart_text">Shizuku stopt wanneer de telefoon opnieuw opstart of CallCtrl wordt bijgewerkt. Start Shizuku opnieuw, dan worden oproepen weer opgenomen.</string>
     <string name="rec_problem_lost_text">Shizuku stopte tijdens de oproep. Wat tot dan opgenomen was, is bewaard.</string>
     <string name="rec_problem_refused">Oproep niet opgenomen</string>
     <string name="rec_problem_refused_text">Je telefoon gaf het geluid van de oproep niet door. CallCtrl neemt nooit de microfoon op in de plaats.</string>
@@ -439,7 +441,7 @@
 
     <!-- History export -->
     <string name="history_export">Oproepgeschiedenis exporteren</string>
-    <string name="history_export_sub">Elke oproep met je notities en tags, als CSV-bestand voor een rekenblad. Het bestand is niet versleuteld</string>
+    <string name="history_export_sub">Elke oproep met je notities en tags, als CSV-bestand. Je kiest een wachtwoord om het te beveiligen</string>
     <string name="history_exporting">Exporteren…</string>
     <plurals name="history_exported">
         <item quantity="one">%1$d oproep geëxporteerd</item>
@@ -513,4 +515,22 @@
     <string name="hero_last_call">Laatste oproep</string>
     <!-- Easter eggs -->
     <string name="egg_call_code">Je bent al tegen jezelf aan het praten 📞</string>
+    <string name="protect_password">Wachtwoord</string>
+    <string name="protect_password_repeat">Hetzelfde wachtwoord nog eens</string>
+    <string name="protect_password_short">Gebruik minstens 8 tekens</string>
+    <string name="protect_password_mismatch">De wachtwoorden komen niet overeen</string>
+    <string name="protect_plain">Zonder wachtwoord</string>
+    <string name="protect_plain_title">Onbeveiligd bewaren?</string>
+    <string name="protect_wrong_password">Verkeerd wachtwoord</string>
+    <string name="protect_damaged">Dit bestand is beschadigd of onvolledig</string>
+    <string name="protect_working">Openen…</string>
+    <string name="history_protect_body">Kies een wachtwoord voor het bestand, minstens 8 tekens. Schrijf het op: zonder kan het bestand niet geopend worden, ook niet door jou. Gebruik later ‘Beveiligde export openen’ om het te lezen.</string>
+    <string name="history_export_confirm">Exporteren</string>
+    <string name="history_plain_body">Iedereen die het bestand in handen krijgt, kan je oproepen, namen, nummers en notities lezen. Doe dit alleen om het in een rekenblad te openen, en verwijder het bestand daarna.</string>
+    <string name="history_open_protected">Beveiligde export openen</string>
+    <string name="history_open_protected_sub">Maak van een met wachtwoord beveiligde export weer een CSV-bestand voor een rekenblad</string>
+    <string name="history_open_body">Typ het wachtwoord waarmee deze export beveiligd is. Daarna kies je waar het CSV-bestand komt; dat bestand is niet beveiligd.</string>
+    <string name="history_open_confirm">Openen</string>
+    <string name="history_opened_saved">Bewaard als CSV-bestand</string>
+    <string name="history_not_protected">Dat is geen met wachtwoord beveiligde export van CallCtrl</string>
 </resources>
