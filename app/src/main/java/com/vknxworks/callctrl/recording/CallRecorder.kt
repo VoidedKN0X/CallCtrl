@@ -138,7 +138,8 @@ object CallRecorder {
             if (call !in known) return@launch
             val f = CallFacts(number, hidden, looked?.name != null, conference)
             facts[call] = f
-            names[call] = looked?.name ?: call.details.contactDisplayName?.toString()?.takeIf { it.isNotBlank() }
+            // A private contact's name stays out of what is saved with the recording.
+            names[call] = looked?.takeIf { !it.private }?.name ?: call.details.contactDisplayName?.toString()?.takeIf { it.isNotBlank() }
             val auto = withContext(Dispatchers.IO) {
                 RecordingRules.autoRecord(settings.recordMode, f, settings.recordContacts) { ScreeningService.forms(c, it) }
             }

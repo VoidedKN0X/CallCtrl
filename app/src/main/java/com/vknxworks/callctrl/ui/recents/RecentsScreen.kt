@@ -212,7 +212,7 @@ fun RecentsScreen() {
                 if (last != null) {
                     item(key = "hero") {
                         // Pulse: the last call's length inside one glowing ring (empty for a missed call).
-                        val who = if (last.hidden) stringResource(R.string.private_number) else last.cachedName ?: Phone.format(context, last.number)
+                        val who = if (last.hidden) stringResource(R.string.private_number) else rememberCaller(last.number).name ?: last.cachedName ?: Phone.format(context, last.number)
                         PulseRingHero(
                             value = formatDuration(last.duration),
                             label = stringResource(R.string.hero_last_call),
@@ -290,7 +290,8 @@ private fun FilterChip(label: String, selected: Boolean, onClick: () -> Unit) {
 fun rememberCaller(number: String): Caller {
     val c = LocalContext.current.container
     val people by c.contacts.people.collectAsStateWithLifecycle()
-    val caller by produceState(Caller(null, null, null, null), number, people) { value = c.contacts.caller(number) }
+    val privateNames by c.contacts.privateNames.collectAsStateWithLifecycle()
+    val caller by produceState(Caller(null, null, null, null), number, people, privateNames) { value = c.contacts.caller(number) }
     return caller
 }
 
@@ -520,7 +521,7 @@ private fun CallDetails(g: CallGroup, recordings: List<Recording>, onPlay: (Reco
         }
     }
     if (reminding) {
-        val name = caller.name ?: e.cachedName.orEmpty()
+        val name = caller.takeIf { !it.private }?.name ?: e.cachedName.orEmpty()
         ReminderSheet(onDismiss = { reminding = false }) { at ->
             reminding = false
             scope.launch {

@@ -35,6 +35,7 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 - **Quiet mode on a schedule:** hours and days in which calls don't ring, with favourites or all contacts still getting through; emergency numbers always ring
 - **Export and import your settings** as a file
 - **Contacts** with a phone number, favourites on top, search, and a choice of number for contacts with several
+- **Names of [ContactCtrl](https://github.com/VoidedKN0X/ContactCtrl)'s private contacts** on the call screen, in Recents and in notifications, when you turn on **Show private names in CallCtrl** in ContactCtrl. They also count as known numbers for call screening. CallCtrl never saves these names, also not with a recording
 - **Missed call notifications** with Call back and Message, and the caller's name only on the lock screen when your phone allows private notification content
 - **Blocked numbers:** block and unblock numbers from Recents or Settings; your phone blocks their calls and texts for every app
 - **Call screening** with your own rules: numbers that start with or match a pattern, one number, callers not in your contacts and hidden numbers, plus your own list of callers to always reject or silence. Each rule rejects, silences or allows; rejected calls can stay in Recents as blocked calls with a quiet notification. Emergency numbers are never screened. Import and export the rules and blocked numbers as JSON or CSV

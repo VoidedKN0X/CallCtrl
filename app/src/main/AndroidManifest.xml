@@ -37,6 +37,9 @@
          apps. It only means something to Shizuku; nothing is granted until you allow CallCtrl in Shizuku's dialog. -->
     <queries>
         <package android:name="moe.shizuku.privileged.api" />
+        <!-- ContactCtrl: the name of a private contact that calls, when you allow that in ContactCtrl. -->
+        <package android:name="com.vknxworks.contactctrl" />
+        <package android:name="com.vknxworks.contactctrl.debug" />
     </queries>
 
     <uses-feature android:name="android.hardware.telephony" android:required="false" />

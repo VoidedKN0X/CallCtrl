@@ -4,6 +4,21 @@ What changed in each CallCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.15.0 (2026-12-22)
+
+Checked on a phone before this release was published: with test builds of both apps: the name of a private contact in Recents, only with the setting on in ContactCtrl, also with ContactCtrl closed; Recents in four languages, light and dark, with large text and in landscape. Not checked: a real incoming call, and the two released apps together (they recognise each other by the certificates of their releases, which test builds don't have).
+
+### Added
+- **Names of ContactCtrl's private contacts** on the call screen, in Recents and in notifications, when **Show private names in CallCtrl** is on in ContactCtrl 0.14.0 or newer. They count as known numbers for call screening and quiet hours. CallCtrl shows these names but never saves them, also not with a recording.
+
+### Changed
+- **The blur behind the tab bar costs far less.** The bar draws its own copy of what is behind it, only when that changes. It looks the same.
+- **The glowing ring** no longer needs a blur in every frame, and stays round in landscape.
+- **Switches in Settings** have the same icon tile as the other rows.
+
+### Fixed
+- **The last call under the ring in Recents** shows the contact's current name, as the list does, instead of the name or number saved with the call.
+
 ## v0.14.0 (2026-12-22)
 
 Checked on a spare test phone without a SIM card before this release was published: no call could be made or received there, so the call screen and a real recording were not part of this check.

@@ -72,7 +72,14 @@ data class Person(
 }
 
 /** Who a number belongs to, for the call screen, notifications and call history. */
-data class Caller(val name: String?, val photoUri: String?, val lookupUri: Uri?, val label: String?)
+data class Caller(
+    val name: String?,
+    val photoUri: String?,
+    val lookupUri: Uri?,
+    val label: String?,
+    /** A private contact of ContactCtrl ([PrivateNames]): the name is shown, but never saved by CallCtrl. */
+    val private: Boolean = false,
+)
 
 /**
  * The phone's contacts, read from Android's contacts storage (CallCtrl keeps no copy). Reloaded whenever the
@@ -95,10 +102,24 @@ class ContactsRepository(private val context: Context, private val scope: Corout
         }
     }
 
+    private val privateObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
+        override fun onChange(selfChange: Boolean) {
+            cache.evictAll()
+            _privateNames.value++
+        }
+    }
+
+    private val _privateNames = MutableStateFlow(0)
+
+    /** Changes when ContactCtrl's private names may have changed: ask again. */
+    val privateNames: StateFlow<Int> = _privateNames
+
     fun start() {
         if (!Phone.has(context, android.Manifest.permission.READ_CONTACTS)) return
         if (!observing) {
             runCatching { context.contentResolver.registerContentObserver(ContactsContract.Contacts.CONTENT_URI, true, observer) }
+            // Private names changed in ContactCtrl (it only says that something did).
+            runCatching { context.contentResolver.registerContentObserver(PrivateNames.uri, true, privateObserver) }
             observing = true
         }
         reload(0)
@@ -169,7 +190,9 @@ class ContactsRepository(private val context: Context, private val scope: Corout
                     label,
                 )
             }
-        }.getOrNull() ?: Caller(null, null, null, null)
+        }.getOrNull() ?: Caller(null, null, null, null).let { nobody ->
+            PrivateNames.lookup(context, number)?.let { nobody.copy(name = it, private = true) } ?: nobody
+        }
 
         /** Whether [number] belongs to a contact, and whether any contact it belongs to is a favourite (starred). */
         fun contactFlags(context: Context, number: String): Pair<Boolean, Boolean> = runCatching {
@@ -182,6 +205,7 @@ class ContactsRepository(private val context: Context, private val scope: Corout
                     if (c.getInt(1) != 0) starred = true
                 }
             }
+            if (!contact) contact = PrivateNames.lookup(context, number) != null
             contact to starred
         }.getOrDefault(false to false)
 
