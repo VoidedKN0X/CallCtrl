@@ -5,7 +5,13 @@
     <string name="app_lock_subtitle">Vraag een app-pincode (en eventueel je vingerafdruk) bij het openen van CallCtrl. Inkomende oproepen kun je altijd beantwoorden.</string>
     <string name="app_lock_footer">CallCtrl werkt volledig offline: het heeft geen internettoestemming, analytics of tracking. Je oproepen lopen via de telefonie van je telefoon zelf, en de oproepgeschiedenis blijft in het oproeplogboek van je telefoon.</string>
     <string name="lock_prompt_subtitle">Je oproepen en contacten</string>
-    <string name="lock_forgot_body">De pincode kan niet teruggehaald worden. CallCtrl reset zijn eigen instellingen en de regels voor oproepscreening en zet de app-vergrendeling uit. Je oproepgeschiedenis, contacten en geblokkeerde nummers worden niet verwijderd. Als je gespreksopnames hebt, kies je daarna of je ze houdt. Heeft je telefoon een schermvergrendeling, dan bevestig je eerst daarmee.</string>
+    <string name="lock_forgot_body">De pincode kan niet teruggehaald worden. Bevestig met de pincode, het patroon of het wachtwoord van je telefoon om de app-vergrendeling uit te zetten. De eigen instellingen van CallCtrl en de regels voor oproepscreening worden gereset. Je oproepgeschiedenis, contacten, geblokkeerde nummers en notities blijven. Als je gespreksopnames hebt, kies je daarna of je ze houdt.</string>
+    <string name="lock_erase_body">De pincode kan niet teruggehaald worden, en de schermvergrendeling van deze telefoon kan niet bevestigen dat jij het bent: die was er niet toen je de pincode het laatst invoerde, of is sindsdien verwijderd. De app-vergrendeling kan dan alleen weg samen met alles wat CallCtrl bewaart:\n\n• je gespreksopnames\n• je notities en labels bij oproepen\n• terugbelherinneringen\n• regels voor oproepscreening, de stille modus en de instellingen van CallCtrl\n\nJe oproepgeschiedenis, contacten en geblokkeerde nummers horen bij de telefoon en blijven: andere telefoonapps kunnen ze ook tonen. Opnames die je elders bewaarde of deelde, blijven ook.</string>
+    <string name="lock_erase_continue">Doorgaan</string>
+    <string name="lock_erase_sure_title">Definitief wissen?</string>
+    <string name="lock_erase_sure_body">Dit kan niet ongedaan gemaakt worden. CallCtrl sluit en begint alsof het net geïnstalleerd is.</string>
+    <string name="lock_erase_confirm">Alles wissen</string>
+    <string name="lock_erase_failed">Android heeft niets gewist. Probeer het opnieuw, of wis de opslag van CallCtrl in de instellingen van Android.</string>
     <string name="lock_reset_prompt_title">App-vergrendeling van CallCtrl resetten</string>
     <string name="lock_reset_prompt_subtitle">Bevestig met de schermvergrendeling van je telefoon dat jij het bent</string>
     <string name="lock_reset_prompt_failed">De schermvergrendeling kon niet getoond worden</string>

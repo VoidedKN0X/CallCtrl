@@ -2,28 +2,32 @@ package com.vknxworks.callctrl
 
 import android.content.Context
 import com.vknxworks.callctrl.data.CallHistory
+import com.vknxworks.callctrl.data.ContactsRepository
 import com.vknxworks.callctrl.data.crypto.DataKeyStore
 import com.vknxworks.callctrl.data.crypto.KeystoreWrapper
 import com.vknxworks.callctrl.data.crypto.SealedStore
+import com.vknxworks.callctrl.data.lock.LockReset
+import com.vknxworks.callctrl.data.lock.LockVault
 import com.vknxworks.callctrl.data.notes.CallNotesStore
 import com.vknxworks.callctrl.data.quiet.QuietHours
 import com.vknxworks.callctrl.data.quiet.QuietStore
 import com.vknxworks.callctrl.data.reminders.Reminders
-import java.io.File
-import com.vknxworks.callctrl.data.ContactsRepository
-import com.vknxworks.callctrl.data.lock.LockVault
 import com.vknxworks.callctrl.data.screening.ScreeningStore
 import com.vknxworks.callctrl.data.settings.AppSettings
 import com.vknxworks.callctrl.data.settings.SettingsRepository
 import com.vknxworks.callctrl.recording.RecordingStore
 import com.vknxworks.callctrl.ui.lock.AppLock
-import kotlinx.coroutines.launch
+import java.io.File
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+/** "Forgot PIN?" that also deletes the call recordings, as you chose (see [LockReset]). */
+const val RESET_RECORDINGS = "keep, without recordings"
 
 /** Manual dependency container; one per process. */
 class AppContainer(val context: Context) {
@@ -78,17 +82,27 @@ class AppContainer(val context: Context) {
     }
 
     /**
-     * "Forgot PIN?": the PIN can't be recovered. Your call history and contacts belong to the phone, so they are
+     * "Forgot PIN?", after the screen lock linked to the app lock was entered (without it the lock screen only
+     * offers to erase everything). The PIN can't be recovered. Your call history and contacts belong to the phone, so they are
      * left alone; CallCtrl's own settings are reset and the lock turned off. Call recordings are deleted only when
-     * you choose to ([deleteRecordings]); the app lock was what kept them private.
+     * you choose to ([RESET_RECORDINGS]); the app lock was what kept them private.
+     * With [LockReset.ERASE], Android clears all of it. Runs to the end, also when the screen goes ([LockReset]).
      */
-    suspend fun forgetEverything(deleteRecordings: Boolean) {
-        settings.update { AppSettings() }
-        screening.reset()
-        quiet.update { QuietHours() }
-        if (deleteRecordings) recordings.deleteAll()
-        vault.disable()
-        AppLock.markUnlocked()
+    fun resetLock(what: String) {
+        appScope.launch {
+            val ok = LockReset.run(vault, what, { LockReset.eraseApp(context) }) {
+                settings.update { AppSettings() }
+                screening.reset()
+                quiet.update { QuietHours() }
+                if (what == RESET_RECORDINGS) recordings.deleteAll()
+            }
+            if (!ok) LockReset.tellFailed(context) else if (what != LockReset.ERASE) AppLock.markUnlocked()
+        }
+    }
+
+    /** At the start: a reset that was cut off goes on where it was, before anything is shown. */
+    fun finishReset() {
+        vault.unfinishedReset?.let(::resetLock)
     }
 
     fun onLocked() {

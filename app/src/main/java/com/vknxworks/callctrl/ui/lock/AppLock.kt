@@ -1,9 +1,6 @@
 package com.vknxworks.callctrl.ui.lock
 
-import androidx.compose.ui.text.style.TextOverflow
-import com.vknxworks.callctrl.ui.theme.pulseBackground
 import android.app.Activity
-import android.app.KeyguardManager
 import android.content.Context
 import android.content.ContextWrapper
 import android.hardware.biometrics.BiometricManager
@@ -15,25 +12,25 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Backspace
@@ -53,6 +50,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -60,19 +58,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.WindowInfo
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
-import com.vknxworks.callctrl.recording.RecordFormat
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -80,20 +78,25 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.vknxworks.callctrl.R
+import com.vknxworks.callctrl.RESET_RECORDINGS
 import com.vknxworks.callctrl.container
+import com.vknxworks.callctrl.data.lock.LockReset
 import com.vknxworks.callctrl.data.lock.LockVault
+import com.vknxworks.callctrl.data.lock.OwnerKey
+import com.vknxworks.callctrl.recording.RecordFormat
 import com.vknxworks.callctrl.ui.components.CtrlAlertDialog
 import com.vknxworks.callctrl.ui.components.SectionLabel
 import com.vknxworks.callctrl.ui.theme.CtrlColors
 import com.vknxworks.callctrl.ui.theme.CtrlShapes
 import com.vknxworks.callctrl.ui.theme.CtrlType
+import com.vknxworks.callctrl.ui.theme.pulseBackground
+import javax.crypto.Cipher
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import javax.crypto.Cipher
-import kotlin.math.roundToInt
 
 /**
  * App lock state (the shared Ctrl series lock): whether the app is unlocked, and when it locks again.
@@ -250,17 +253,13 @@ object AppLock {
         }
     }
 
-    /** The phone has a screen lock (PIN, pattern or password) that can confirm it's the owner. */
-    fun screenLockSet(context: Context): Boolean = runCatching {
-        context.getSystemService(KeyguardManager::class.java)?.isDeviceSecure == true
-    }.getOrDefault(true)
-
     /**
-     * The phone's own screen lock (or a strong fingerprint). Only used for "Forgot PIN?", so that resetting the
-     * app lock isn't open to anyone who picks up the unlocked phone. [onResult] gets null when confirmed, or an
-     * error message; cancelling calls [onCancel] instead.
+     * The phone's own PIN, pattern or password, for "Forgot PIN?". [cipher] comes from [LockVault.ownerCipher]
+     * and only works once the screen lock that was linked to this app lock was entered, so that is what decides,
+     * not the prompt's word. [onResult] gets null when confirmed, or an error message; cancelling calls
+     * [onCancel] instead.
      */
-    fun screenLockAuthenticate(activity: Activity, onCancel: () -> Unit, onResult: (String?) -> Unit) {
+    fun screenLockAuthenticate(activity: Activity, cipher: Cipher, onCancel: () -> Unit, onResult: (String?) -> Unit) {
         // Replaces a prompt that is still marked as open; its late answer (if any) is ignored below.
         promptSignal?.let { runCatching { it.cancel() } }
         val generation = ++promptGeneration
@@ -276,13 +275,11 @@ object AppLock {
             val prompt = BiometricPrompt.Builder(activity)
                 .setTitle(activity.getString(R.string.lock_reset_prompt_title))
                 .setSubtitle(activity.getString(R.string.lock_reset_prompt_subtitle))
-                .setAllowedAuthenticators(
-                    BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.DEVICE_CREDENTIAL,
-                )
+                .setAllowedAuthenticators(BiometricManager.Authenticators.DEVICE_CREDENTIAL)
                 .build()
-            prompt.authenticate(signal, activity.mainExecutor, object : BiometricPrompt.AuthenticationCallback() {
+            prompt.authenticate(BiometricPrompt.CryptoObject(cipher), signal, activity.mainExecutor, object : BiometricPrompt.AuthenticationCallback() {
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                    if (finish()) onResult(null)
+                    if (finish()) onResult(if (OwnerKey.proves(result.cryptoObject?.cipher)) null else activity.getString(R.string.lock_reset_prompt_failed))
                 }
 
                 override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
@@ -327,6 +324,11 @@ fun lockCovering(vault: LockVault): Boolean = (vault.enabled && !AppLock.unlocke
 @Composable
 fun AppLockGate(content: @Composable () -> Unit) {
     val c = LocalContext.current.container
+    // "Forgot PIN?" is erasing, or was cut off and goes on first: nothing to see until it's done.
+    if (c.vault.unfinishedReset != null) {
+        Box(Modifier.fillMaxSize())
+        return
+    }
     val vault = c.vault
     val activity = LocalContext.current.findActivity()
     if (vault.enabled && !AppLock.unlocked) {
@@ -399,7 +401,7 @@ private fun PinLockScreen() {
     var message by remember { mutableStateOf<String?>(null) }
     var checking by remember { mutableStateOf(false) }
     var lockout by remember { mutableLongStateOf(vault.lockoutRemaining()) }
-    var forgetting by remember { mutableStateOf(false) }
+    var forgetting by rememberSaveable { mutableStateOf(ForgotStep.NONE) }
     var recordingsToForget by remember { mutableStateOf<Int?>(null) }
     val bioAvailable = remember(AppLock.lockCount, AppLock.returns) {
         vault.biometricEnabled && AppLock.biometricAvailable(context) && !vault.pinRequired()
@@ -486,42 +488,26 @@ private fun PinLockScreen() {
         confirmLabel = stringResource(R.string.lock_ok),
         onBiometric = if (bioAvailable) ::askFingerprint else null,
         bottom = {
-            TextButton(onClick = { forgetting = true }) { Text(stringResource(R.string.lock_forgot), color = CtrlColors.Muted) }
+            TextButton(onClick = { scope.launch { forgetting = firstForgotStep(vault) } }) { Text(stringResource(R.string.lock_forgot), color = CtrlColors.Muted) }
         },
     )
-    if (forgetting) {
-        CtrlAlertDialog(
-            onDismissRequest = { forgetting = false },
-            shielded = true,
-            lockDialog = true,
-            title = { Text(stringResource(R.string.lock_forgot_title)) },
-            text = { Text(stringResource(R.string.lock_forgot_body)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    forgetting = false
-                    fun reset() {
-                        scope.launch {
-                            // With call recordings: ask whether to keep them (the lock was what kept them private).
-                            val count = withContext(Dispatchers.IO) {
-                                c.recordings.dir.listFiles().orEmpty().count { f -> RecordFormat.entries.any { f.name.endsWith("." + it.extension) } }
-                            }
-                            if (count > 0) recordingsToForget = count else c.forgetEverything(deleteRecordings = false)
-                        }
-                    }
-                    val a = activity
-                    if (!AppLock.screenLockSet(context)) {
-                        // No screen lock on the phone to confirm with: reset as before.
-                        reset()
-                    } else if (a != null && !a.isFinishing && !a.isDestroyed) {
-                        // Only the phone's owner may reset it: confirm with the phone's own screen lock first.
-                        AppLock.screenLockAuthenticate(a, onCancel = {}) { error ->
-                            if (error == null) reset() else message = error
-                        }
-                    }
-                }) { Text(stringResource(R.string.lock_forgot_confirm), color = CtrlColors.Error) }
-            },
-            dismissButton = { TextButton(onClick = { forgetting = false }) { Text(stringResource(R.string.cancel), color = CtrlColors.Text) } },
-        )
+    ForgotPinDialogs(
+        step = forgetting,
+        onStep = { forgetting = it },
+        vault = vault,
+        title = stringResource(R.string.lock_forgot_title),
+        confirmBody = stringResource(R.string.lock_forgot_body),
+        eraseBody = stringResource(R.string.lock_erase_body),
+        onError = { message = it },
+        onErase = { c.resetLock(LockReset.ERASE) },
+    ) {
+        scope.launch {
+            // With call recordings: ask whether to keep them (the lock was what kept them private).
+            val count = withContext(Dispatchers.IO) {
+                c.recordings.dir.listFiles().orEmpty().count { f -> RecordFormat.entries.any { f.name.endsWith("." + it.extension) } }
+            }
+            if (count > 0) recordingsToForget = count else c.resetLock(LockReset.KEEP)
+        }
     }
     recordingsToForget?.let { count ->
         CtrlAlertDialog(
@@ -533,17 +519,98 @@ private fun PinLockScreen() {
             confirmButton = {
                 TextButton(onClick = {
                     recordingsToForget = null
-                    scope.launch { c.forgetEverything(deleteRecordings = true) }
+                    c.resetLock(RESET_RECORDINGS)
                 }) { Text(stringResource(R.string.rec_forgot_delete), color = CtrlColors.Error) }
             },
             dismissButton = {
                 TextButton(onClick = {
                     recordingsToForget = null
-                    scope.launch { c.forgetEverything(deleteRecordings = false) }
+                    c.resetLock(LockReset.KEEP)
                 }) { Text(stringResource(R.string.rec_forgot_keep), color = CtrlColors.Text) }
             },
         )
     }
+}
+
+/** Which "Forgot PIN?" question is showing. */
+enum class ForgotStep { NONE, CONFIRM, ERASE, ERASE_SURE }
+
+/** The first question: confirming with the screen lock when it can prove something, otherwise erasing. */
+suspend fun firstForgotStep(vault: LockVault): ForgotStep =
+    if (withContext(Dispatchers.IO) { vault.ownerCipher() } != null) ForgotStep.CONFIRM else ForgotStep.ERASE
+
+/**
+ * "Forgot PIN?". With the screen lock that was linked to the app lock, [onConfirmed] keeps what the app has.
+ * Without it, whoever holds the phone could be anybody: then the lock only goes together with everything the
+ * app keeps, after saying what that is and asking twice.
+ */
+@Composable
+fun ForgotPinDialogs(
+    step: ForgotStep,
+    onStep: (ForgotStep) -> Unit,
+    vault: LockVault,
+    title: String,
+    confirmBody: String,
+    eraseBody: String,
+    onError: (String) -> Unit,
+    onErase: () -> Unit,
+    onConfirmed: () -> Unit,
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    if (step == ForgotStep.NONE) return
+    CtrlAlertDialog(
+        onDismissRequest = { onStep(ForgotStep.NONE) },
+        shielded = true,
+        lockDialog = true,
+        title = { Text(if (step == ForgotStep.ERASE_SURE) stringResource(R.string.lock_erase_sure_title) else title) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(
+                    when (step) {
+                        ForgotStep.CONFIRM -> confirmBody
+                        ForgotStep.ERASE -> eraseBody
+                        else -> stringResource(R.string.lock_erase_sure_body)
+                    },
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                when (step) {
+                    ForgotStep.ERASE -> onStep(ForgotStep.ERASE_SURE)
+                    ForgotStep.ERASE_SURE -> {
+                        onStep(ForgotStep.NONE)
+                        onErase()
+                    }
+                    else -> scope.launch {
+                        val cipher = withContext(Dispatchers.IO) { vault.ownerCipher() }
+                        if (cipher == null) {
+                            // The screen lock was removed while the question was open.
+                            onStep(ForgotStep.ERASE)
+                            return@launch
+                        }
+                        onStep(ForgotStep.NONE)
+                        val a = context.findActivity() ?: return@launch
+                        if (a.isFinishing || a.isDestroyed) return@launch
+                        AppLock.screenLockAuthenticate(a, cipher, onCancel = {}) { error -> if (error == null) onConfirmed() else onError(error) }
+                    }
+                }
+            }) {
+                Text(
+                    stringResource(
+                        when (step) {
+                            ForgotStep.CONFIRM -> R.string.lock_forgot_confirm
+                            ForgotStep.ERASE -> R.string.lock_erase_continue
+                            else -> R.string.lock_erase_confirm
+                        },
+                    ),
+                    color = CtrlColors.Error,
+                )
+            }
+        },
+        dismissButton = { TextButton(onClick = { onStep(ForgotStep.NONE) }) { Text(stringResource(R.string.cancel), color = CtrlColors.Text) } },
+    )
 }
 
 /** Choosing a PIN (twice), changing it (current, then new twice) or confirming it to turn the lock off. */
