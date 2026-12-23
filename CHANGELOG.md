@@ -22,7 +22,7 @@ Checked on a phone before this release was published: with test builds of both a
 - **Names of ContactCtrl's private contacts** on the call screen, in Recents and in notifications, when **Show private names in CallCtrl** is on in ContactCtrl 0.14.0 or newer. They count as known numbers for call screening and quiet hours. CallCtrl shows these names but never saves them, also not with a recording.
 
 ### Changed
-- **The blur behind the tab bar costs far less.** The bar draws its own copy of what is behind it, only when that changes. It looks the same.
+- **The blur behind the tab bar** is the app's own code now, drawn only when what's behind it changes, instead of a library's. It looks the same.
 - **The glowing ring** no longer needs a blur in every frame, and stays round in landscape.
 - **Switches in Settings** have the same icon tile as the other rows.
 
