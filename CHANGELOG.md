@@ -4,6 +4,13 @@ What changed in each CallCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.15.2 (2026-12-23)
+
+Checked before this release was published, with test builds on a Samsung Galaxy S9: updating from 0.15.1 with the app lock on works, and the button was looked at in French and German at the largest text size, before and after. No calls were made.
+
+### Fixed
+- **Large text: long button texts are no longer cut off.** At the largest text size the French "Définir comme appli Téléphone" lost its end; buttons now use a second line when they need one.
+
 ## v0.15.1 (2026-12-23)
 
 Checked before this release was published: on a Samsung Galaxy S9 without a screen lock, with a made-up recording: both questions, Cancel, the largest text, erasing everything and starting again. The link with a phone's screen lock only has automatic tests; it was not tried on a phone. Erasing during a call was not tried either.
