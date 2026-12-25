@@ -100,7 +100,7 @@ fun ScreeningScreen() {
     val scope = rememberCoroutineScope()
     val config by c.screening.config.collectAsStateWithLifecycle()
     fun set(transform: (ScreeningConfig) -> ScreeningConfig) {
-        c.appScope.launch { c.screening.update(transform) }
+        c.appScope.launch { if (!c.screening.update(transform)) toast(context, R.string.rules_not_saved) }
     }
 
     var isDefault by remember { mutableStateOf(Phone.isDefault(context)) }
@@ -140,6 +140,7 @@ fun ScreeningScreen() {
     Column(Modifier.fillMaxSize()) {
         ScreenTopBar(stringResource(R.string.screening))
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(top = 4.dp, bottom = 24.dp)) {
+            UnreadableRules(c.screening.file, R.string.rules_unreadable, R.string.rules_unreadable_body, R.string.rules_start_new, R.string.rules_start_new_body)
             if (!isDefault) {
                 WarningCard(stringResource(R.string.screening_not_default), Icons.Outlined.Warning, Modifier.padding(horizontal = Gutter, vertical = 6.dp))
             }
@@ -258,7 +259,10 @@ fun ScreeningScreen() {
                 TextButton(onClick = {
                     pendingImport = null
                     c.appScope.launch {
-                        c.screening.update { ScreeningBackup.merge(it, imported) }
+                        if (!c.screening.update { ScreeningBackup.merge(it, imported) }) {
+                            toast(context, R.string.rules_not_saved)
+                            return@launch
+                        }
                         var failed = false
                         for (n in imported.blocked) {
                             if (!Blocked.isBlocked(context, n) && !Blocked.block(context, n)) failed = true
@@ -273,8 +277,14 @@ fun ScreeningScreen() {
 }
 
 private suspend fun export(context: Context, uri: Uri, json: Boolean) {
-    val config = context.container.screening.config.value
-    val blocked = if (Blocked.canBlock(context)) Blocked.list(context).map { it.second }.filter { it.isNotBlank() } else emptyList()
+    val config = withContext(Dispatchers.IO) { context.container.screening.current() }
+    // A file without rules would look as if there were none.
+    if (context.container.screening.file.unreadable.value) return toast(context, R.string.rules_unreadable)
+    val blocked = if (Blocked.canBlock(context)) {
+        (Blocked.listOrNull(context) ?: return toast(context, R.string.screening_export_failed)).map { it.second }.filter { it.isNotBlank() }
+    } else {
+        emptyList()
+    }
     val ok = withContext(Dispatchers.IO) {
         runCatching {
             val text = if (json) ScreeningBackup.toJson(config, blocked) else ScreeningBackup.toCsv(config, blocked)

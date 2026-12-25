@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.CallLog.Calls
 import android.provider.ContactsContract
+import android.provider.DocumentsContract
 import android.text.format.DateUtils
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -374,7 +375,7 @@ fun QuietModeScreen() {
     val quiet by c.quiet.quiet.collectAsStateWithLifecycle()
     val isDefault = remember { Phone.isDefault(context) }
     fun set(transform: (QuietHours) -> QuietHours) {
-        scope.launch { c.quiet.update(transform) }
+        scope.launch { if (!c.quiet.update(transform)) android.widget.Toast.makeText(context, R.string.rules_not_saved, android.widget.Toast.LENGTH_LONG).show() }
     }
     // Every half hour of the day.
     val times = remember { (0 until 48).map { (it * 30) to QuietRules.clock(it * 30) } }
@@ -382,6 +383,7 @@ fun QuietModeScreen() {
     Column(Modifier.fillMaxSize()) {
         ScreenTopBar(stringResource(R.string.quiet_mode))
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(top = 4.dp, bottom = 24.dp)) {
+            UnreadableRules(c.quiet.file, R.string.quiet_unreadable, R.string.quiet_unreadable_body, R.string.rules_start_new, R.string.quiet_start_new_body)
             if (!isDefault) {
                 WarningCard(stringResource(R.string.quiet_needs_default), Icons.Outlined.Warning, Modifier.padding(horizontal = Gutter, vertical = 6.dp))
             }
@@ -428,18 +430,19 @@ fun RemindersScreen() {
     val scope = rememberCoroutineScope()
     val items by c.reminders.items.collectAsStateWithLifecycle()
     val unreadable by c.reminders.unreadable.collectAsStateWithLifecycle()
+    val aside by c.reminders.aside.collectAsStateWithLifecycle()
     val people by c.contacts.people.collectAsStateWithLifecycle()
     var removing by remember { mutableStateOf<Reminder?>(null) }
 
     Column(Modifier.fillMaxSize()) {
         ScreenTopBar(stringResource(R.string.reminders))
         when {
-            unreadable -> MessageView(
+            aside && items.isEmpty() -> MessageView(
                 Icons.Outlined.Lock,
                 stringResource(R.string.reminders_unreadable),
                 stringResource(R.string.reminders_unreadable_body),
-                actionLabel = stringResource(R.string.try_again),
-                onAction = { scope.launch { c.reminders.load(retryKey = true) } },
+                actionLabel = if (unreadable) stringResource(R.string.try_again) else null,
+                onAction = if (unreadable) ({ c.reminders.retry() }) else null,
             )
             items.isEmpty() -> MessageView(Icons.Outlined.Alarm, stringResource(R.string.reminders_empty), stringResource(R.string.reminders_empty_body))
             else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(top = 4.dp, bottom = 24.dp)) {
@@ -532,6 +535,8 @@ fun HistoryExportRow() {
     fun export(uri: Uri, protect: CharArray?) {
         busy = true
         scope.launch {
+            // Waits until the notes were read, so the rows below have them.
+            val whole = context.container.notes.whole()
             val count = withContext(Dispatchers.IO) {
                 runCatching {
                     val rows = historyRows(context)
@@ -548,7 +553,12 @@ fun HistoryExportRow() {
             busy = false
             Toast.makeText(
                 context,
-                if (count != null) context.resources.getQuantityString(R.plurals.history_exported, count, count) else context.getString(R.string.history_export_failed),
+                when {
+                    count == null -> context.getString(R.string.history_export_failed)
+                    // Short, with the outcome first: Android cuts a longer message off.
+                    !whole -> context.getString(R.string.history_without_notes)
+                    else -> context.resources.getQuantityString(R.plurals.history_exported, count, count)
+                },
                 Toast.LENGTH_LONG,
             ).show()
         }
@@ -566,7 +576,7 @@ fun HistoryExportRow() {
         }
         if (pw == null) {
             // The app was restarted while the file picker was open: the password is gone, so nothing is written.
-            runCatching { android.provider.DocumentsContract.deleteDocument(context.contentResolver, uri) }
+            scope.launch(Dispatchers.IO) { discardEmpty(context, uri) }
             Toast.makeText(context, R.string.history_export_failed, Toast.LENGTH_LONG).show()
             return@rememberLauncherForActivityResult
         }
@@ -743,12 +753,17 @@ fun SettingsFileGroup() {
         scope.launch {
             val ok = withContext(Dispatchers.IO) {
                 runCatching {
-                    val text = SettingsFile.export(c.settings.load(), c.quiet.current())
+                    val quiet = c.quiet.current()
+                    // A file with the default hours would look as if they were yours.
+                    check(!c.quiet.file.unreadable.value)
+                    val own = c.settings.load()
+                    check(!c.settings.safe.unreadable.value)
+                    val text = SettingsFile.export(own, quiet)
                     val stream = context.contentResolver.openOutputStream(uri, "wt") ?: error("no stream")
                     stream.use { it.write(text.toByteArray(Charsets.UTF_8)) }
                 }.isSuccess
             }
-            message = context.getString(if (ok) R.string.settings_file_exported else R.string.settings_file_export_failed)
+            message = context.getString(if (ok) R.string.settings_file_exported else if (c.settings.safe.unreadable.value) R.string.settings_file_unreadable else if (c.quiet.file.unreadable.value) R.string.quiet_unreadable else R.string.settings_file_export_failed)
         }
     }
     val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -764,6 +779,8 @@ fun SettingsFileGroup() {
                 }.getOrNull()
             }
             when {
+                // Compared with the cautious settings, the list of changes would be wrong.
+                c.settings.safe.unreadable.value -> message = context.getString(R.string.settings_file_unreadable)
                 read == null -> message = context.getString(R.string.settings_file_not_ours)
                 read.second.nothing && read.second.refused.isEmpty() -> message = context.getString(R.string.settings_file_same)
                 else -> pending = read
@@ -837,12 +854,22 @@ fun SettingsFileGroup() {
                     scope.launch {
                         // Worked out again against the settings as they are now, with the same rules.
                         val quietNow = withContext(Dispatchers.IO) { c.quiet.current() }
-                        c.settings.update { now -> SettingsFile.plan(text, now, quietNow)?.settings ?: now }
-                        plan.quiet?.let { q -> c.quiet.update { q } }
-                        message = context.getString(R.string.settings_file_imported)
+                        if (!c.settings.update { now -> SettingsFile.plan(text, now, quietNow)?.settings ?: now }) {
+                            message = context.getString(R.string.settings_unreadable_failed)
+                            return@launch
+                        }
+                        val saved = plan.quiet?.let { q -> c.quiet.update { q } } != false
+                        message = context.getString(if (saved) R.string.settings_file_imported else R.string.quiet_import_failed)
                     }
                 },
             )
         }
+    }
+}
+
+/** Removes the file at [uri] when there's nothing in it: the file page made it and nothing was written. An older file you picked stays. */
+private fun discardEmpty(context: Context, uri: Uri) {
+    runCatching {
+        if (context.contentResolver.openInputStream(uri)?.use { it.read() } == -1) DocumentsContract.deleteDocument(context.contentResolver, uri)
     }
 }

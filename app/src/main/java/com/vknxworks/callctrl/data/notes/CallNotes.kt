@@ -1,10 +1,14 @@
 package com.vknxworks.callctrl.data.notes
 
-import com.vknxworks.callctrl.data.crypto.SealedStore
+import java.io.File
+import com.vknxworks.callctrl.data.crypto.KeptFile
+import com.vknxworks.callctrl.data.crypto.Kept
+import com.vknxworks.callctrl.data.crypto.DataKeyStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -26,6 +30,9 @@ data class CallNote(
 ) {
     val empty: Boolean get() = note.isBlank() && tags.isEmpty()
 }
+
+/** How long a change that can't be saved is tried again: for a day, as long as the app runs. */
+internal val KEEP_TRYING: List<Long> = listOf(300L, 1_000L, 4_000L, 15_000L, 60_000L) + List(288) { 300_000L }
 
 /** Rules for notes and tags. Pure Kotlin. */
 object CallNoteRules {
@@ -63,72 +70,63 @@ object CallNoteRules {
 /**
  * Notes and tags on calls, kept in one file sealed with the app's data key (`files/call_notes.bin`), like
  * finished recordings. Read once, in the background; nothing on the call or screening path touches it.
+ *
+ * Notes that can't be opened are kept and come back by themselves ([Kept]); new ones can be made meanwhile.
  */
-class CallNotesStore(private val file: SealedStore, private val scope: CoroutineScope) {
-    private val lock = Mutex()
+class CallNotesStore(dir: File, keys: DataKeyStore, scope: CoroutineScope, onNotSaved: () -> Unit = {}) {
     private val _notes = MutableStateFlow<Map<String, CallNote>>(emptyMap())
     /** Notes by [CallNoteRules.key]. */
     val notes: StateFlow<Map<String, CallNote>> = _notes
 
-    private val _unreadable = MutableStateFlow(false)
-    /** The notes file is there but can't be opened right now. It is kept; notes can't be changed until it opens. */
-    val unreadable: StateFlow<Boolean> = _unreadable
+    /** Removed in this run: a file that opens later doesn't bring them back. */
+    private val gone = java.util.Collections.synchronizedSet(mutableSetOf<String>())
 
-    @Volatile private var loaded = false
+    private val kept = Kept(file(dir, keys, gone), emptyMap(), keys, scope, onChange = { _notes.value = it }, goOn = true, onNotSaved = onNotSaved, retries = KEEP_TRYING)
 
-    fun start() {
-        scope.launch { load() }
-    }
+    /** The notes file is there but can't be opened right now. */
+    val unreadable: StateFlow<Boolean> = kept.unreadable
 
-    private suspend fun load(retryKey: Boolean = false) = withContext(Dispatchers.IO) {
-        lock.withLock {
-            if (loaded && !_unreadable.value) return@withLock
-            when (val content = file.read(retryKey)) {
-                is SealedStore.Content.Unreadable -> _unreadable.value = true
-                is SealedStore.Content.Text -> {
-                    val list = content.text?.let { runCatching { json.decodeFromString(serializer, it) }.getOrNull() }
-                    if (content.text != null && list == null) {
-                        // Opened, but not what this version wrote: leave it alone.
-                        _unreadable.value = true
-                    } else {
-                        _notes.value = list.orEmpty().associateBy { CallNoteRules.key(it.callId, it.date) }
-                        _unreadable.value = false
-                    }
-                }
-            }
-            loaded = true
-        }
-    }
+    /** Earlier notes that can't be opened are kept: that file, or one from before a new start. */
+    val aside: StateFlow<Boolean> = kept.aside
+
+    fun start() = kept.start()
 
     /** Tries the notes file again after it couldn't be opened. */
-    suspend fun retry() = load(retryKey = true)
+    fun retry() = kept.retry()
 
-    /** Saves [note] (an empty one removes it). False when it couldn't be saved. */
-    suspend fun put(note: CallNote): Boolean = change { map ->
+    /** Whether [notes] is all of them, once they were read: false while earlier ones can't be opened. */
+    suspend fun whole(): Boolean {
+        kept.ready.first { it }
+        return !kept.unreadable.value && !kept.aside.value
+    }
+
+    /** Saves [note] (an empty one removes it). */
+    suspend fun put(note: CallNote) {
         val clean = CallNoteRules.clean(note)
         val key = CallNoteRules.key(clean.callId, clean.date)
-        if (clean.empty) map - key else map + (key to clean)
+        if (clean.empty) gone += key else gone -= key
+        kept.change { map -> if (clean.empty) map - key else map + (key to clean) }
     }
 
     /** The calls are deleted: so are their notes. */
-    suspend fun forget(keys: Collection<String>): Boolean = if (keys.isEmpty()) true else change { map -> map - keys.toSet() }
-
-    /** The whole call history was cleared. */
-    suspend fun forgetAll(): Boolean = change { emptyMap() }
-
-    private suspend fun change(transform: (Map<String, CallNote>) -> Map<String, CallNote>): Boolean = withContext(Dispatchers.IO) {
-        lock.withLock {
-            if (!loaded || _unreadable.value) return@withLock false
-            val next = transform(_notes.value)
-            if (next == _notes.value) return@withLock true
-            val ok = if (next.isEmpty()) file.clear() else file.write(json.encodeToString(serializer, next.values.toList()))
-            if (ok) _notes.value = next
-            ok
-        }
+    suspend fun forget(keys: Collection<String>) {
+        if (keys.isEmpty()) return
+        gone += keys
+        kept.change { map -> map - keys.toSet() }
     }
 
-    private companion object {
-        val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
-        val serializer = ListSerializer(CallNote.serializer())
+    /** The whole call history was cleared: every note goes, also the ones that can't be opened. Throws an IOException when one stays. */
+    suspend fun forgetAll() = kept.wipe()
+
+    companion object {
+        private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+        private val serializer = ListSerializer(CallNote.serializer())
+
+        internal fun file(dir: File, keys: DataKeyStore, gone: Set<String> = emptySet()) = KeptFile(
+            dir, "call_notes.bin", keys, emptyMap(),
+            decode = { text -> json.decodeFromString(serializer, text).associateBy { CallNoteRules.key(it.callId, it.date) } },
+            encode = { json.encodeToString(serializer, it.values.toList()) },
+            merge = { now, older -> older.filterKeys { it !in gone } + now },
+        )
     }
 }

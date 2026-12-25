@@ -1,15 +1,14 @@
 package com.vknxworks.callctrl
 
 import android.content.Context
+import com.vknxworks.callctrl.calls.CallNotifications
 import com.vknxworks.callctrl.data.CallHistory
 import com.vknxworks.callctrl.data.ContactsRepository
 import com.vknxworks.callctrl.data.crypto.DataKeyStore
 import com.vknxworks.callctrl.data.crypto.KeystoreWrapper
-import com.vknxworks.callctrl.data.crypto.SealedStore
 import com.vknxworks.callctrl.data.lock.LockReset
 import com.vknxworks.callctrl.data.lock.LockVault
 import com.vknxworks.callctrl.data.notes.CallNotesStore
-import com.vknxworks.callctrl.data.quiet.QuietHours
 import com.vknxworks.callctrl.data.quiet.QuietStore
 import com.vknxworks.callctrl.data.reminders.Reminders
 import com.vknxworks.callctrl.data.screening.ScreeningStore
@@ -17,7 +16,6 @@ import com.vknxworks.callctrl.data.settings.AppSettings
 import com.vknxworks.callctrl.data.settings.SettingsRepository
 import com.vknxworks.callctrl.recording.RecordingStore
 import com.vknxworks.callctrl.ui.lock.AppLock
-import java.io.File
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -39,7 +37,7 @@ class AppContainer(val context: Context) {
     val history = CallHistory(context, appScope)
 
     /** Call screening rules (Settings > Call screening), also read by the screening service. */
-    val screening = ScreeningStore(context, appScope)
+    val screening = ScreeningStore(context, appScope) { CallNotifications.rulesUnreadable(context, screening = true, it) }
 
     /**
      * The key finished call recordings are encrypted with at rest (`files/data.key`, wrapped by a Keystore key).
@@ -52,13 +50,18 @@ class AppContainer(val context: Context) {
     val recordings = RecordingStore(context, appScope, dataKeys)
 
     /** Scheduled quiet mode (Settings > Quiet mode), also read by the screening service. */
-    val quiet = QuietStore(context, appScope)
+    val quiet = QuietStore(context, appScope) { CallNotifications.rulesUnreadable(context, screening = false, it) }
 
     /** Your notes and tags on calls, sealed with the data key like recordings. */
-    val notes = CallNotesStore(SealedStore(File(context.filesDir, "call_notes.bin"), dataKeys), appScope)
+    val notes = CallNotesStore(context.filesDir, dataKeys, appScope, ::notSaved)
 
     /** Call-back reminders, sealed with the data key like recordings. */
-    val reminders = Reminders(context, SealedStore(File(context.filesDir, "reminders.bin"), dataKeys), appScope)
+    val reminders = Reminders(context, dataKeys, appScope, ::notSaved)
+
+    /** A note or a reminder is only in memory for now. */
+    private fun notSaved() {
+        android.os.Handler(android.os.Looper.getMainLooper()).post { android.widget.Toast.makeText(context, R.string.not_saved, android.widget.Toast.LENGTH_LONG).show() }
+    }
 
     /** Open the Recordings screen (from a call-recording notification). */
     val showRecordings = MutableStateFlow(false)
@@ -91,10 +94,11 @@ class AppContainer(val context: Context) {
     fun resetLock(what: String) {
         appScope.launch {
             val ok = LockReset.run(vault, what, { LockReset.eraseApp(context) }) {
-                settings.update { AppSettings() }
-                screening.reset()
-                quiet.update { QuietHours() }
-                if (what == RESET_RECORDINGS) recordings.deleteAll()
+                settings.safe.wipe()
+                // Something stayed: the lock stays too.
+                check(screening.reset()) { "the screening rules are still there" }
+                check(quiet.file.reset()) { "the quiet hours are still there" }
+                if (what == RESET_RECORDINGS) check(recordings.deleteAll()) { "a recording is still there" }
             }
             if (!ok) LockReset.tellFailed(context) else if (what != LockReset.ERASE) AppLock.markUnlocked()
         }

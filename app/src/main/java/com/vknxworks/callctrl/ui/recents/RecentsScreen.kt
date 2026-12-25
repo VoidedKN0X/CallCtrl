@@ -262,7 +262,9 @@ fun RecentsScreen() {
             onDismiss = { confirmClear = false },
             onConfirm = {
                 confirmClear = false
-                scope.launch { if (c.history.clearAll()) c.notes.forgetAll() }
+                scope.launch {
+                    if (c.history.clearAll() && runCatching { c.notes.forgetAll() }.isFailure) Toast.makeText(context, R.string.notes_not_deleted, Toast.LENGTH_LONG).show()
+                }
             },
         )
     }
@@ -401,6 +403,7 @@ private fun CallDetails(g: CallGroup, recordings: List<Recording>, onPlay: (Reco
     val c = context.container
     val notes by c.notes.notes.collectAsStateWithLifecycle()
     val notesUnreadable by c.notes.unreadable.collectAsStateWithLifecycle()
+    val notesAside by c.notes.aside.collectAsStateWithLifecycle()
     var noteFor by remember { mutableStateOf<CallEntry?>(null) }
     var reminding by remember { mutableStateOf(false) }
 
@@ -478,18 +481,18 @@ private fun CallDetails(g: CallGroup, recordings: List<Recording>, onPlay: (Reco
             }
             item {
                 Text(
-                    stringResource(if (notesUnreadable) R.string.note_unreadable else R.string.note_hint),
+                    stringResource(if (notesUnreadable) R.string.note_unreadable else if (notesAside) R.string.note_aside else R.string.note_hint),
                     style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .then(if (notesUnreadable) Modifier.clickable { scope.launch { c.notes.retry() } } else Modifier)
+                        .then(if (notesUnreadable) Modifier.clickable { c.notes.retry() } else Modifier)
                         .padding(start = 24.dp, end = 24.dp, bottom = 4.dp),
                 )
             }
             items(g.calls, key = { it.id }) { call ->
                 val note = notes[CallNoteRules.key(call.id, call.date)]
                 Row(
-                    Modifier.fillMaxWidth().clickable(enabled = !notesUnreadable, onClickLabel = stringResource(R.string.note_edit)) { noteFor = call }.padding(horizontal = 24.dp, vertical = 8.dp),
+                    Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(R.string.note_edit)) { noteFor = call }.padding(horizontal = 24.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(typeIcon(call), null, Modifier.size(18.dp), tint = if (call.missed) CtrlColors.Error else CtrlColors.Muted)
@@ -515,8 +518,7 @@ private fun CallDetails(g: CallGroup, recordings: List<Recording>, onPlay: (Reco
         NoteDialog(notes[CallNoteRules.key(call.id, call.date)], onDismiss = { noteFor = null }) { text, tags ->
             noteFor = null
             scope.launch {
-                val ok = c.notes.put(CallNote(call.id, call.date, text, tags))
-                if (!ok) Toast.makeText(context, context.getString(R.string.note_save_failed), Toast.LENGTH_LONG).show()
+                c.notes.put(CallNote(call.id, call.date, text, tags))
             }
         }
     }

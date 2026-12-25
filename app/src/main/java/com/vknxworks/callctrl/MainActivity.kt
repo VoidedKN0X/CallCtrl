@@ -1,5 +1,7 @@
 package com.vknxworks.callctrl
 
+import com.vknxworks.callctrl.ui.components.SettingsNotice
+import com.vknxworks.callctrl.ui.lock.AppLock
 import android.content.Intent
 import android.os.Bundle
 import android.view.WindowManager
@@ -26,7 +28,13 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         if (savedInstanceState == null) take(intent)
         secureBeforeFirstFrame()
-        setContent { CtrlWindow(this) { AppRoot() } }
+        setContent {
+            CtrlWindow(this) {
+                AppRoot()
+                // Only here, so never over a call or a PIN page.
+                if (AppLock.request == null) SettingsNotice(container.settings.safe)
+            }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {

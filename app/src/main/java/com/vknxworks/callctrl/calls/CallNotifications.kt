@@ -29,6 +29,8 @@ object CallNotifications {
     private const val ID_CALL = 1
     const val ID_MISSED = 2
     private const val ID_SCREENED = 3
+    private const val ID_RULES = 4
+    private const val ID_QUIET = 5
     /** Call-back reminders use this number plus the reminder's own, so several can show at once. */
     private const val ID_REMINDER_BASE = 1000
     private var screenedCount = 0
@@ -264,6 +266,31 @@ object CallNotifications {
             .addAction(Notification.Action.Builder(Icon.createWithResource(context, R.drawable.ic_stat_message), context.getString(R.string.message), message).build())
             .build()
         runCatching { nm.notify(notificationId, n) }
+    }
+
+    /** The screening rules or quiet mode can't be read, so calls ring without them; gone again when they can. */
+    fun rulesUnreadable(context: Context, screening: Boolean, unreadable: Boolean) {
+        val nm = context.getSystemService(NotificationManager::class.java) ?: return
+        val id = if (screening) ID_RULES else ID_QUIET
+        if (!unreadable) return nm.cancel(id)
+        channels(context)
+        val open = PendingIntent.getActivity(
+            context, 20 + id,
+            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val body = context.getString(if (screening) R.string.rules_unreadable_note else R.string.quiet_unreadable_note)
+        val n = Notification.Builder(context, CH_REMINDER)
+            .setSmallIcon(R.drawable.ic_stat_blocked)
+            .setContentTitle(context.getString(if (screening) R.string.rules_unreadable else R.string.quiet_unreadable))
+            .setContentText(body)
+            .setStyle(Notification.BigTextStyle().bigText(body))
+            .setCategory(Notification.CATEGORY_ERROR)
+            .setContentIntent(open)
+            .setOnlyAlertOnce(true)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .build()
+        runCatching { nm.notify(id, n) }
     }
 
     /**

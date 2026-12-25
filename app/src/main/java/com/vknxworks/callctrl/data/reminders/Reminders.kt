@@ -1,5 +1,12 @@
 package com.vknxworks.callctrl.data.reminders
 
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.combine
+import java.io.File
+import com.vknxworks.callctrl.data.crypto.KeptFile
+import com.vknxworks.callctrl.data.crypto.Kept
+import com.vknxworks.callctrl.data.crypto.DataKeyStore
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -8,15 +15,11 @@ import android.content.Intent
 import android.net.Uri
 import com.vknxworks.callctrl.calls.CallNotifications
 import com.vknxworks.callctrl.container
-import com.vknxworks.callctrl.data.crypto.SealedStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
@@ -73,74 +76,62 @@ object ReminderTimes {
  * Android's alarm clock, which wakes CallCtrl at the chosen time to show a notification. The alarms are inexact
  * on purpose (no extra permission): Android may show a reminder a few minutes late while the phone is idle.
  * Alarms don't survive a restart, so they are set again when the phone starts and when CallCtrl starts.
+ *
+ * Reminders that can't be opened are kept and come back by themselves ([Kept]); new ones can be set meanwhile.
  */
-class Reminders(private val context: Context, private val file: SealedStore, private val scope: CoroutineScope) {
-    private val lock = Mutex()
+class Reminders(private val context: Context, keys: DataKeyStore, scope: CoroutineScope, onNotSaved: () -> Unit = {}) {
     private val _items = MutableStateFlow<List<Reminder>>(emptyList())
     val items: StateFlow<List<Reminder>> = _items
 
-    private val _unreadable = MutableStateFlow(false)
-    /** The reminders file is there but can't be opened right now. It is kept; reminders can't be changed until it opens. */
-    val unreadable: StateFlow<Boolean> = _unreadable
+    /** Removed in this run: a file that opens later doesn't bring them back. */
+    private val gone = java.util.Collections.synchronizedSet(mutableSetOf<Long>())
 
-    @Volatile private var loaded = false
+    private val kept = Kept(file(context.filesDir, keys, gone), emptyList(), keys, scope, onChange = ::show, goOn = true, onNotSaved = onNotSaved, retries = com.vknxworks.callctrl.data.notes.KEEP_TRYING)
 
-    /** Reads the reminders and sets their alarms (again). Safe to call more than once. */
-    fun start() {
-        scope.launch { load() }
+    /** The reminders file is there but can't be opened right now. */
+    val unreadable: StateFlow<Boolean> = kept.unreadable
+
+    /** Earlier reminders that can't be opened are kept: that file, or one from before a new start. */
+    val aside: StateFlow<Boolean> = kept.aside
+
+    /** Reads the reminders and sets their alarms again. Once per start. */
+    fun start() = kept.start()
+
+    fun retry() = kept.retry()
+
+    /** Every reminder that is new here gets its alarm: also the ones just read, and earlier ones that open again. */
+    private fun show(list: List<Reminder>) {
+        val had = _items.value.mapTo(HashSet()) { it.id }
+        _items.value = list
+        list.forEach { if (it.id !in had) setAlarm(it) }
     }
 
-    suspend fun load(retryKey: Boolean = false) = withContext(Dispatchers.IO) {
-        lock.withLock {
-            if (!loaded || _unreadable.value) {
-                when (val content = file.read(retryKey)) {
-                    is SealedStore.Content.Unreadable -> _unreadable.value = true
-                    is SealedStore.Content.Text -> {
-                        val list = content.text?.let { runCatching { json.decodeFromString(serializer, it) }.getOrNull() }
-                        if (content.text != null && list == null) {
-                            _unreadable.value = true
-                        } else {
-                            _items.value = list.orEmpty().sortedBy { it.at }
-                            _unreadable.value = false
-                        }
-                    }
-                }
-                loaded = true
-            }
-            _items.value.forEach { setAlarm(it) }
-        }
+    /** Waits until the reminders are read and their alarms set, a few seconds longer when the phone's secure storage is busy. */
+    suspend fun await() {
+        withTimeoutOrNull(8_000) { combine(kept.ready, kept.unreadable) { ready, shut -> ready && !shut }.first { it } }
     }
 
-    /** Adds a reminder and sets its alarm. Null when it couldn't be saved. */
+    /** Adds a reminder and sets its alarm. Null when there are too many. */
     suspend fun add(number: String, name: String, at: Long): Reminder? = withContext(Dispatchers.IO) {
-        lock.withLock {
-            if (!loaded || _unreadable.value || number.isBlank()) return@withLock null
-            if (_items.value.size >= ReminderTimes.MAX_REMINDERS) return@withLock null
-            val id = (_items.value.maxOfOrNull { it.id } ?: 0L).coerceAtLeast(System.currentTimeMillis() / 1000) + 1
-            val item = Reminder(id, number.take(64), name.take(80), at)
-            val next = (_items.value + item).sortedBy { it.at }
-            if (!save(next)) return@withLock null
-            _items.value = next
-            setAlarm(item)
-            item
+        if (number.isBlank()) return@withContext null
+        var item: Reminder? = null
+        kept.change { list ->
+            if (list.size >= ReminderTimes.MAX_REMINDERS) return@change list
+            val id = (list.maxOfOrNull { it.id } ?: 0L).coerceAtLeast(System.currentTimeMillis() / 1000) + 1
+            val new = Reminder(id, number.take(64), name.take(80), at)
+            item = new
+            (list + new).sortedBy { it.at }
         }
+        item
     }
 
     /** Removes a reminder (cancelled, or shown). */
-    suspend fun remove(id: Long): Boolean = withContext(Dispatchers.IO) {
-        lock.withLock {
-            cancelAlarm(id)
-            if (!loaded || _unreadable.value) return@withLock false
-            val next = _items.value.filterNot { it.id == id }
-            if (next.size == _items.value.size) return@withLock true
-            if (!save(next)) return@withLock false
-            _items.value = next
-            true
-        }
+    suspend fun remove(id: Long) = withContext(Dispatchers.IO) {
+        cancelAlarm(id)
+        gone += id
+        kept.change { list -> if (list.none { it.id == id }) list else list.filterNot { it.id == id } }
+        Unit
     }
-
-    private fun save(list: List<Reminder>): Boolean =
-        if (list.isEmpty()) file.clear() else file.write(json.encodeToString(serializer, list))
 
     private fun alarmIntent(item: Reminder): PendingIntent = PendingIntent.getBroadcast(
         context,
@@ -166,9 +157,18 @@ class Reminders(private val context: Context, private val file: SealedStore, pri
         runCatching { am.cancel(alarmIntent(Reminder(id, "", "", 0L))) }
     }
 
-    private companion object {
-        val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
-        val serializer = ListSerializer(Reminder.serializer())
+    companion object {
+        private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+        private val serializer = ListSerializer(Reminder.serializer())
+        private const val DAY = 24 * 60 * 60_000L
+
+        internal fun file(dir: File, keys: DataKeyStore, gone: Set<Long> = emptySet(), now: () -> Long = System::currentTimeMillis) = KeptFile(
+            dir, "reminders.bin", keys, emptyList(),
+            decode = { text -> json.decodeFromString(serializer, text).sortedBy { it.at } },
+            encode = { json.encodeToString(serializer, it) },
+            // One that was due longer ago is no use any more.
+            merge = { here, older -> (here + older.filter { o -> o.id !in gone && o.at > now() - DAY && here.none { it.id == o.id } }).sortedBy { it.at } },
+        )
     }
 }
 
@@ -192,7 +192,7 @@ class ReminderReceiver : BroadcastReceiver() {
                         CallNotifications.reminder(app, id, number, name)
                         runBlocking {
                             val reminders = app.container.reminders
-                            reminders.load()
+                            reminders.await()
                             reminders.remove(id)
                         }
                     } catch (e: Throwable) {
@@ -206,7 +206,7 @@ class ReminderReceiver : BroadcastReceiver() {
                 val pending = goAsync()
                 Thread {
                     try {
-                        runBlocking { app.container.reminders.load() }
+                        runBlocking { app.container.reminders.await() }
                         // A restart stops Shizuku: say so now when calls are meant to be recorded on their own.
                         val mode = runBlocking { app.container.settings.load().recordMode }
                         com.vknxworks.callctrl.recording.RecordingNotifications.checkAfterRestart(app, mode)

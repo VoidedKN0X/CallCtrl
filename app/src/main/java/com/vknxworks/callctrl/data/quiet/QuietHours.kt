@@ -1,17 +1,12 @@
 package com.vknxworks.callctrl.data.quiet
 
 import android.content.Context
-import android.util.AtomicFile
+import com.vknxworks.callctrl.data.RulesFile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import java.io.File
 
 /**
@@ -79,59 +74,23 @@ object QuietRules {
 }
 
 /**
- * Quiet mode's settings, in CallCtrl's own files (`quiet.json`, written atomically, not encrypted: the call
+ * Quiet mode's settings, in CallCtrl's own files (`quiet.json`, [RulesFile], not encrypted: the call
  * screening service reads it for every incoming call and must never wait for a key). Read once per process.
  */
-class QuietStore(context: Context, scope: CoroutineScope) {
-    private val file = AtomicFile(File(context.filesDir, "quiet.json"))
-    private val lock = Mutex()
-    private val _quiet = MutableStateFlow(QuietHours())
-    val quiet: StateFlow<QuietHours> = _quiet
-
-    @Volatile private var loaded = false
+class QuietStore(context: Context, scope: CoroutineScope, onUnreadable: (Boolean) -> Unit) {
+    val file = RulesFile(
+        File(context.filesDir, "quiet.json"), File(context.noBackupFilesDir, "quiet.json.copy"),
+        QuietHours.serializer(), QuietHours(), QuietHours::cleaned, onUnreadable,
+    )
+    val quiet: StateFlow<QuietHours> = file.value
 
     init {
-        scope.launch(Dispatchers.IO) { ensureLoaded() }
+        scope.launch(Dispatchers.IO) { file.ensureLoaded() }
     }
 
     /** The settings, read from disk the first time (call off the main thread). */
-    fun current(): QuietHours {
-        ensureLoaded()
-        return _quiet.value
-    }
+    fun current(): QuietHours = file.current()
 
-    @Synchronized
-    private fun ensureLoaded() {
-        if (loaded) return
-        val read = runCatching {
-            if (!file.baseFile.exists()) null
-            else json.decodeFromString(QuietHours.serializer(), file.readFully().decodeToString()).cleaned()
-        }.getOrNull()
-        if (read != null) _quiet.value = read
-        loaded = true
-    }
-
-    /** Saves a change. If the phone's storage fails, the change is kept for this session only. */
-    suspend fun update(transform: (QuietHours) -> QuietHours) = withContext(Dispatchers.IO) {
-        lock.withLock {
-            ensureLoaded()
-            val next = transform(_quiet.value).cleaned()
-            _quiet.value = next
-            runCatching {
-                val out = file.startWrite()
-                try {
-                    out.write(json.encodeToString(QuietHours.serializer(), next).encodeToByteArray())
-                    file.finishWrite(out)
-                } catch (e: Exception) {
-                    file.failWrite(out)
-                    throw e
-                }
-            }
-        }
-        Unit
-    }
-
-    private companion object {
-        val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
-    }
+    /** Saves a change; false when it isn't saved ([RulesFile.update]). */
+    suspend fun update(transform: (QuietHours) -> QuietHours): Boolean = file.update(transform)
 }

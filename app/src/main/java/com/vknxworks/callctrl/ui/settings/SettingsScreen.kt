@@ -204,7 +204,9 @@ private fun RecentsGroup(settings: AppSettings, set: ((AppSettings) -> AppSettin
             onDismiss = { confirm = false },
             onConfirm = {
                 confirm = false
-                scope.launch { if (c.history.clearAll()) c.notes.forgetAll() }
+                scope.launch {
+                    if (c.history.clearAll() && runCatching { c.notes.forgetAll() }.isFailure) Toast.makeText(context, R.string.notes_not_deleted, Toast.LENGTH_LONG).show()
+                }
             },
         )
     }

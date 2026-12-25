@@ -4,6 +4,27 @@ What changed in each CallCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.15.3 (2026-12-25)
+
+Checked before this release was published, on a Samsung Galaxy S9 with test builds shrunk like the released ones, made-up notes, reminders and screening rules, and stand-ins for a busy and a lost key and for the fingerprint, without internet, without access to calls and contacts, and without a crash: updating from 0.15.2 with the app lock on, where notes and reminders stayed; turning the lock off and on again; a busy key, after which the notes were back; a lost key, where new notes were saved and the old ones came back when the key worked again; the way back in with a fingerprint when the PIN's key was lost; damaged settings, which 0.15.2 silently replaced by the standard ones and this version says and keeps, with "Try again" and "Start over"; a damaged lock file, where the PIN still worked; damaged screening rules, which were said on their page and kept, with "Try again" and "Start over"; and "Forgot PIN?" to the end. **Only in automatic tests:** a full storage, a lock that can't be turned off or reset because nothing can be saved, and both lock files damaged. **Only read in the code:** what an export says when notes are missing, and that a protected export only removes an empty file. **Not tried:** real calls, call screening itself, recording, a phone that really lost its keys and a real fingerprint.
+
+### Fixed
+- **Your PIN works again after a phone update that broke its key.** Some phones lose the key behind the PIN when the system is updated, and then refuse the right PIN. CallCtrl now says so, and lets you in with your fingerprint, after which you choose a PIN again. Nothing is lost then.
+- **Recordings, call notes and call-back reminders after a phone update.** Some phones lose the key that encrypts them when the system is updated. The key is now kept in a way that doesn't depend on the phone's separate security chip; a key that still works moves over by itself. What was encrypted only with a key that is really lost can't be recovered, also not by an app update.
+- **Without that key you can go on:** new recordings are encrypted again, and you can add notes and reminders again. Before, notes and reminders stayed locked for good and new recordings stayed unencrypted. What can't be opened is kept, and comes back by itself if the key ever works again.
+- **When the phone's secure storage is only busy for a moment,** the app asks again by itself, also for the reminders right after the phone restarts.
+- **"Delete after" checks every encrypted recording** and never deletes one that can't be opened now.
+- **A save that can't be put in its place no longer removes the copy that was there.**
+- When a note or a call-back reminder can't be saved, CallCtrl says that it is only in memory and keeps trying. When something of your notes can't be deleted with the call history, it says that too.
+- A copy of a recording that the phone's library doesn't take is no longer called copied.
+- **Screening rules and quiet hours that can't be read are no longer taken for "none".** CallCtrl keeps a second copy. If both can't be read, calls ring as usual, a notification says so, and the damaged file is kept. Numbers on the phone's own blocked list stay blocked.
+- **Settings that can't be read are no longer taken for the standard ones.** CallCtrl says so and lets you try again or start over. Until then CallCtrl hides itself in screenshots and recent apps, asks before it calls, records nothing and deletes no recordings, and nothing is written over the damaged file.
+- **A damaged lock file no longer turns the app lock off.** CallCtrl keeps a second copy, and your PIN is checked with that. If both can't be read, the app stays locked.
+- "Forgot PIN?" only turns the app lock off once everything it deletes is gone from the phone. When something can't be deleted, the lock stays on and CallCtrl says so.
+- Turning the app lock off only counts once that is saved. When it can't be, the lock stays on, your PIN keeps working and CallCtrl says so.
+- **An export of your call history says when notes are missing in it.** Notes and tags that can't be opened at that moment were left out without a word. Exported screening rules never silently miss the phone's blocked numbers any more.
+- When Android closed CallCtrl while you picked the file for a protected export, nothing was written, as it should be, but the file you picked was removed. If that was an older export, it was lost. Now only an empty file is removed.
+
 ## v0.15.2 (2026-12-23)
 
 Checked before this release was published, with test builds on a Samsung Galaxy S9: updating from 0.15.1 with the app lock on works, and the button was looked at in French and German at the largest text size, before and after. No calls were made.

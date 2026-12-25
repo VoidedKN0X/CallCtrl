@@ -12,7 +12,9 @@
     <string name="lock_erase_sure_title">Endgültig löschen?</string>
     <string name="lock_erase_sure_body">Das lässt sich nicht rückgängig machen. CallCtrl schließt sich und startet wie frisch installiert.</string>
     <string name="lock_erase_confirm">Alles löschen</string>
-    <string name="lock_erase_failed">Android hat nichts gelöscht. Versuche es erneut oder lösche den Speicher von CallCtrl in den Android-Einstellungen.</string>
+    <string name="lock_erase_failed">Die App-Sperre ist noch an: Etwas konnte nicht gelöscht werden. Versuche es erneut oder lösche den Speicher von CallCtrl in den Android-Einstellungen.</string>
+    <string name="not_saved">Noch nicht gespeichert: Der Speicher des Smartphones ist voll, oder der sichere Speicher gibt den Schlüssel nicht heraus. CallCtrl versucht es weiter, solange es läuft; bis dahin ist die Änderung nur im Arbeitsspeicher.</string>
+    <string name="notes_not_deleted">Der Anrufverlauf ist gelöscht, aber etwas von deinen Notizen konnte nicht gelöscht werden. Lösche den Verlauf noch einmal.</string>
     <string name="lock_reset_prompt_title">App-Sperre von CallCtrl zurücksetzen</string>
     <string name="lock_reset_prompt_subtitle">Bestätige mit der Displaysperre deines Smartphones, dass du es bist</string>
     <string name="lock_reset_prompt_failed">Displaysperre konnte nicht angezeigt werden</string>
@@ -455,8 +457,7 @@
     <string name="note_hint">Tippe auf einen Anruf, um eine Notiz oder Tags hinzuzufügen.</string>
     <string name="note_edit">Notiz hinzufügen oder ändern</string>
     <string name="note_has">Hat eine Notiz</string>
-    <string name="note_unreadable">Deine Notizen sind verschlüsselt gespeichert und können gerade nicht geöffnet werden. Sie bleiben erhalten. Tippe hier, um es erneut zu versuchen.</string>
-    <string name="note_save_failed">Notiz konnte nicht gespeichert werden</string>
+    <string name="note_unreadable">Deine früheren Notizen sind verschlüsselt gespeichert und können gerade nicht geöffnet werden. Sie bleiben erhalten und kommen von selbst zurück, sobald es geht. Du kannst neue hinzufügen. Tippe hier, um es erneut zu versuchen.</string>
 
     <!-- History export -->
     <string name="history_export">Anrufliste exportieren</string>
@@ -467,6 +468,7 @@
         <item quantity="other">%1$d Anrufe exportiert</item>
     </plurals>
     <string name="history_export_failed">Datei konnte nicht geschrieben werden</string>
+    <string name="history_without_notes">Exportiert, aber ohne einige Notizen und Tags</string>
 
     <!-- Call-back reminders -->
     <string name="ch_reminder">Rückruf-Erinnerungen</string>
@@ -497,7 +499,7 @@
     <string name="reminders_empty_body">Tippe in der Anrufliste auf einen Anruf und wähle \"Ans Zurückrufen erinnern\".</string>
     <string name="reminders_footer">Tippe auf eine Erinnerung, um sie zu entfernen.</string>
     <string name="reminders_unreadable">Deine Erinnerungen können nicht geöffnet werden</string>
-    <string name="reminders_unreadable_body">Sie sind verschlüsselt gespeichert und können gerade nicht geöffnet werden. Sie bleiben erhalten.</string>
+    <string name="reminders_unreadable_body">Sie sind verschlüsselt gespeichert und können gerade nicht geöffnet werden. Sie bleiben erhalten und kommen von selbst zurück, sobald es geht. Neue kannst du in der Anrufliste setzen.</string>
     <string name="reminder_remove_title">Diese Erinnerung entfernen?</string>
     <string name="reminder_remove_body">Du wirst nicht ans Zurückrufen erinnert.</string>
     <string name="reminder_remove">Entfernen</string>
@@ -552,4 +554,39 @@
     <string name="history_open_confirm">Öffnen</string>
     <string name="history_opened_saved">Als CSV-Datei gespeichert</string>
     <string name="history_not_protected">Das ist kein passwortgeschützter CallCtrl-Export</string>
+    <string name="note_aside">Deine früheren Notizen sind verschlüsselt gespeichert und können nicht geöffnet werden. Sie bleiben erhalten und kommen von selbst zurück, falls sie sich wieder öffnen lassen. Du kannst neue hinzufügen.</string>
+    <string name="lock_cancel">Abbrechen</string>
+    <string name="lock_key_lost">Deine PIN ist nicht falsch: Dieses Smartphone kann den sicheren Schlüssel dahinter nicht mehr verwenden. Das kann nach einem Update des Smartphones passieren. Es wurde nichts gelöscht.</string>
+    <string name="lock_key_lost_fingerprint">Entsperre mit deinem Fingerabdruck und wähle dann erneut eine PIN. Es darf dieselbe sein.</string>
+    <string name="lock_key_lost_forgot">Ein späteres Smartphone-Update kann den Schlüssel zurückbringen. Ohne ihn kommst du nur mit \"PIN vergessen?\" hinein. Dort steht zuerst, was verloren ginge.</string>
+    <string name="lock_key_still_lost">Der Schlüssel ist weiterhin nicht verwendbar.</string>
+    <string name="lock_lost_fingerprint_changed">Auf diesem Smartphone wurde ein Fingerabdruck hinzugefügt oder entfernt, deshalb kann auch der Fingerabdruck die Sperre nicht öffnen.</string>
+    <string name="lock_lost_fingerprint_failed">Dein Fingerabdruck konnte die Sperre nicht öffnen. Es wurde nichts geändert. Versuche es erneut oder starte zuerst das Smartphone neu.</string>
+    <string name="lock_no_answer">Der sichere Speicher des Smartphones hat nicht geantwortet, deshalb konnte deine PIN nicht geprüft werden. Das zählt nicht als Fehlversuch. Versuche es gleich noch einmal. Passiert das immer wieder, starte das Smartphone neu.</string>
+    <string name="lock_renew_intro">Der Fingerabdruck hat die Sperre geöffnet, und nichts ging verloren. Wähle eine PIN mit mindestens %1$d Ziffern; dieselbe wie bisher ist in Ordnung.</string>
+    <string name="lock_renew_title">Wähle deine PIN erneut</string>
+    <string name="lock_try_again">Erneut versuchen</string>
+    <string name="lock_try_pin">Trotzdem die PIN eingeben</string>
+    <string name="rules_unreadable">Deine Filterregeln sind nicht lesbar</string>
+    <string name="rules_unreadable_note">Anrufe werden jetzt nicht gefiltert. Öffne in den Einstellungen die Seite dafür.</string>
+    <string name="rules_unreadable_body">Die Datei auf diesem Handy mit deinen Regeln ist beschädigt, und die zweite Kopie auch. Es wurde nichts gelöscht. Bis das gelöst ist, klingeln Anrufe, die eine Regel ablehnen oder stummschalten würde, wie gewohnt. Nummern auf der Sperrliste des Handys bleiben gesperrt.</string>
+    <string name="rules_start_new">Neu beginnen</string>
+    <string name="rules_start_new_body">Der Anruffilter beginnt ohne Regeln und ist aus. Die beschädigte Datei bleibt in der App, aber CallCtrl kann sie nicht lesen.</string>
+    <string name="rules_not_saved">Nicht gespeichert</string>
+    <string name="rules_still">Sie sind immer noch nicht lesbar.</string>
+    <string name="quiet_unreadable">Deine Ruhezeiten sind nicht lesbar</string>
+    <string name="quiet_unreadable_note">Anrufe klingeln jetzt zu jeder Zeit. Öffne in den Einstellungen die Seite dafür.</string>
+    <string name="quiet_unreadable_body">Die Datei auf diesem Handy mit deinen Ruhezeiten ist beschädigt, und die zweite Kopie auch. Es wurde nichts gelöscht. Bis das gelöst ist, klingeln Anrufe zu jeder Zeit.</string>
+    <string name="quiet_start_new_body">Der Ruhemodus beginnt mit den Standardzeiten und ist aus. Die beschädigte Datei bleibt in der App, aber CallCtrl kann sie nicht lesen.</string>
+    <string name="quiet_import_failed">Die Einstellungen wurden importiert, aber nicht die Ruhezeiten: Die auf diesem Handy sind nicht lesbar.</string>
+    <string name="settings_file_unreadable">Geht gerade nicht: Deine Einstellungen können nicht gelesen werden. Öffne die App erneut, um es noch einmal zu versuchen oder neu zu beginnen.</string>
+    <string name="settings_unreadable">Deine Einstellungen können nicht gelesen werden</string>
+    <string name="settings_unreadable_body">Die Datei mit deinen Einstellungen ist beschädigt oder leer. Es wurde nichts geändert. Solange sie nicht gelesen werden kann, gelten die Standardeinstellungen, wobei alles eingeschaltet ist, was etwas verbirgt oder schützt, und Änderungen an Einstellungen werden nicht gespeichert.</string>
+    <string name="settings_unreadable_try_again">Erneut versuchen</string>
+    <string name="settings_unreadable_start_over">Neu beginnen</string>
+    <string name="settings_unreadable_still">Die Einstellungen können immer noch nicht gelesen werden.</string>
+    <string name="settings_unreadable_sure">Mit den Standardeinstellungen neu beginnen?</string>
+    <string name="settings_unreadable_sure_body">Deine eigenen Einstellungen musst du neu vornehmen. Optionen wie „In Screenshots verbergen“ sind dann aus. Die beschädigte Datei wird aufbewahrt.</string>
+    <string name="settings_unreadable_back">Zurück</string>
+    <string name="settings_unreadable_failed">Das hat nicht geklappt.</string>
 </resources>

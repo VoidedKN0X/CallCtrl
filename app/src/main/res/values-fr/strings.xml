@@ -12,7 +12,9 @@
     <string name="lock_erase_sure_title">Effacer définitivement ?</string>
     <string name="lock_erase_sure_body">C\'est irréversible. CallCtrl se ferme et redémarre comme après l\'installation.</string>
     <string name="lock_erase_confirm">Tout effacer</string>
-    <string name="lock_erase_failed">Android n\'a rien effacé. Réessayez, ou effacez le stockage de CallCtrl dans les paramètres Android.</string>
+    <string name="lock_erase_failed">Le verrouillage est toujours actif : un élément n\'a pas pu être supprimé. Réessayez, ou effacez le stockage de CallCtrl dans les paramètres Android.</string>
+    <string name="not_saved">Pas encore enregistré : le stockage du téléphone est plein, ou son stockage sécurisé ne donne pas la clé. CallCtrl continue d\'essayer tant qu\'il fonctionne ; d\'ici là, la modification n\'est qu\'en mémoire.</string>
+    <string name="notes_not_deleted">L\'historique des appels est effacé, mais une partie de vos notes n\'a pas pu être supprimée. Effacez-le encore une fois.</string>
     <string name="lock_reset_prompt_title">Réinitialiser le verrouillage de CallCtrl</string>
     <string name="lock_reset_prompt_subtitle">Utilisez le verrouillage d\'écran de votre téléphone pour confirmer votre identité</string>
     <string name="lock_reset_prompt_failed">Impossible d\'afficher le verrouillage d\'écran</string>
@@ -455,8 +457,7 @@
     <string name="note_hint">Appuyez sur un appel pour ajouter une note ou des tags.</string>
     <string name="note_edit">Ajouter ou modifier la note</string>
     <string name="note_has">A une note</string>
-    <string name="note_unreadable">Vos notes sont stockées chiffrées et ne peuvent pas être ouvertes pour le moment. Elles sont conservées. Appuyez ici pour réessayer.</string>
-    <string name="note_save_failed">Impossible d\'enregistrer la note</string>
+    <string name="note_unreadable">Vos notes précédentes sont stockées chiffrées et ne peuvent pas être ouvertes pour le moment. Elles sont conservées et reviendront d\'elles-mêmes dès que possible. Vous pouvez en ajouter. Appuyez ici pour réessayer.</string>
 
     <!-- History export -->
     <string name="history_export">Exporter l\'historique des appels</string>
@@ -467,6 +468,7 @@
         <item quantity="other">%1$d appels exportés</item>
     </plurals>
     <string name="history_export_failed">Impossible d\'écrire le fichier</string>
+    <string name="history_without_notes">Exporté, mais sans certaines notes et tags</string>
 
     <!-- Call-back reminders -->
     <string name="ch_reminder">Rappels pour rappeler</string>
@@ -497,7 +499,7 @@
     <string name="reminders_empty_body">Appuyez sur un appel dans Récents et choisissez \"Me rappeler de rappeler\".</string>
     <string name="reminders_footer">Appuyez sur un rappel pour le supprimer.</string>
     <string name="reminders_unreadable">Impossible d\'ouvrir vos rappels</string>
-    <string name="reminders_unreadable_body">Ils sont stockés chiffrés et ne peuvent pas être ouverts pour le moment. Ils sont conservés.</string>
+    <string name="reminders_unreadable_body">Ils sont stockés chiffrés et ne peuvent pas être ouverts pour le moment. Ils sont conservés et reviendront d\'eux-mêmes dès que possible. Vous pouvez en créer depuis les appels récents.</string>
     <string name="reminder_remove_title">Supprimer ce rappel ?</string>
     <string name="reminder_remove_body">Vous ne serez pas invité à rappeler.</string>
     <string name="reminder_remove">Supprimer</string>
@@ -552,4 +554,39 @@
     <string name="history_open_confirm">Ouvrir</string>
     <string name="history_opened_saved">Enregistré en fichier CSV</string>
     <string name="history_not_protected">Ce n\'est pas une exportation CallCtrl protégée par mot de passe</string>
+    <string name="note_aside">Vos notes précédentes sont stockées chiffrées et ne peuvent pas être ouvertes. Elles sont conservées et reviendront d\'elles-mêmes si elles peuvent à nouveau être ouvertes. Vous pouvez en ajouter.</string>
+    <string name="lock_cancel">Annuler</string>
+    <string name="lock_key_lost">Votre code PIN n\'est pas faux : ce téléphone ne peut plus utiliser la clé sécurisée qui se trouve derrière. Cela peut arriver après une mise à jour du téléphone. Rien n\'a été supprimé.</string>
+    <string name="lock_key_lost_fingerprint">Déverrouillez avec votre empreinte, puis choisissez à nouveau un code PIN. Il peut être le même.</string>
+    <string name="lock_key_lost_forgot">Une prochaine mise à jour du téléphone peut rétablir la clé. Sans elle, le seul moyen d\'entrer est \"Code PIN oublié ?\", qui indique d\'abord ce qui serait perdu.</string>
+    <string name="lock_key_still_lost">La clé est toujours inutilisable.</string>
+    <string name="lock_lost_fingerprint_changed">Une empreinte a été ajoutée ou supprimée sur ce téléphone, l\'empreinte ne peut donc pas non plus ouvrir le verrouillage.</string>
+    <string name="lock_lost_fingerprint_failed">Votre empreinte n\'a pas pu ouvrir le verrouillage. Rien n\'a été modifié. Réessayez, ou redémarrez d\'abord le téléphone.</string>
+    <string name="lock_no_answer">Le stockage sécurisé du téléphone n\'a pas répondu, votre code PIN n\'a donc pas pu être vérifié. Cela ne compte pas comme une erreur. Réessayez dans un instant. Si cela se reproduit, redémarrez le téléphone.</string>
+    <string name="lock_renew_intro">L\'empreinte a ouvert le verrouillage et rien n\'est perdu. Choisissez un code PIN d\'au moins %1$d chiffres ; le même qu\'avant convient.</string>
+    <string name="lock_renew_title">Choisissez à nouveau votre code PIN</string>
+    <string name="lock_try_again">Réessayer</string>
+    <string name="lock_try_pin">Saisir quand même le code PIN</string>
+    <string name="rules_unreadable">Impossible de lire vos règles de filtrage</string>
+    <string name="rules_unreadable_note">Les appels ne sont plus filtrés. Ouvrez la page du filtrage dans les réglages.</string>
+    <string name="rules_unreadable_body">Le fichier de ce téléphone avec vos règles est endommagé, et sa deuxième copie aussi. Rien n\'a été supprimé. En attendant, les appels qu\'une règle refuserait ou rendrait silencieux sonnent normalement. Les numéros de la liste de blocage du téléphone restent bloqués.</string>
+    <string name="rules_start_new">Recommencer</string>
+    <string name="rules_start_new_body">Le filtrage commence sans règles et est désactivé. Le fichier endommagé est gardé dans l\'application, mais CallCtrl ne peut pas le lire.</string>
+    <string name="rules_not_saved">Non enregistré</string>
+    <string name="rules_still">C\'est toujours illisible.</string>
+    <string name="quiet_unreadable">Impossible de lire vos heures silencieuses</string>
+    <string name="quiet_unreadable_note">Les appels sonnent maintenant à toute heure. Ouvrez la page du mode silencieux dans les réglages.</string>
+    <string name="quiet_unreadable_body">Le fichier de ce téléphone avec vos heures silencieuses est endommagé, et sa deuxième copie aussi. Rien n\'a été supprimé. En attendant, les appels sonnent à toute heure.</string>
+    <string name="quiet_start_new_body">Le mode silencieux commence avec les heures par défaut et est désactivé. Le fichier endommagé est gardé dans l\'application, mais CallCtrl ne peut pas le lire.</string>
+    <string name="quiet_import_failed">Les réglages ont été importés, mais pas les heures silencieuses : celles de ce téléphone sont illisibles.</string>
+    <string name="settings_file_unreadable">Impossible pour le moment : vos réglages ne peuvent pas être lus. Rouvrez l\'app pour réessayer ou recommencer.</string>
+    <string name="settings_unreadable">Vos réglages ne peuvent pas être lus</string>
+    <string name="settings_unreadable_body">Le fichier de vos réglages est endommagé ou vide. Rien n\'a été modifié. Tant qu\'il ne peut pas être lu, les réglages par défaut s\'appliquent, avec tout ce qui masque ou protège activé, et les changements de réglages ne sont pas enregistrés.</string>
+    <string name="settings_unreadable_try_again">Réessayer</string>
+    <string name="settings_unreadable_start_over">Recommencer</string>
+    <string name="settings_unreadable_still">Les réglages ne peuvent toujours pas être lus.</string>
+    <string name="settings_unreadable_sure">Recommencer avec les réglages par défaut ?</string>
+    <string name="settings_unreadable_sure_body">Vous devrez refaire vos propres réglages. Les options comme « Masquer dans les captures d\'écran » seront désactivées. Le fichier endommagé est conservé.</string>
+    <string name="settings_unreadable_back">Retour</string>
+    <string name="settings_unreadable_failed">Cela n\'a pas fonctionné.</string>
 </resources>

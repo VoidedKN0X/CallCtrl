@@ -38,7 +38,7 @@ class CallActionReceiver : BroadcastReceiver() {
                     val saved = try {
                         runBlocking {
                             val reminders = app.container.reminders
-                            reminders.load()
+                            reminders.await()
                             reminders.add(number, name, System.currentTimeMillis() + 60 * 60_000L) != null
                         }
                     } catch (e: Throwable) {

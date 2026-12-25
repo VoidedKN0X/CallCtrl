@@ -1,5 +1,9 @@
 package com.vknxworks.callctrl.recording
 
+import kotlinx.coroutines.delay
+import com.vknxworks.callctrl.data.crypto.keyForNew
+import com.vknxworks.callctrl.data.crypto.sealNew
+import com.vknxworks.callctrl.data.crypto.openSealed
 import android.content.ContentValues
 import android.content.Context
 import android.os.Environment
@@ -92,12 +96,9 @@ class RecordingStore(private val context: Context, private val scope: CoroutineS
     /** Files being written right now (never deleted by auto-delete, never sealed). */
     @Volatile var inProgress: Set<String> = emptySet()
 
-    /** How many encrypted recordings can't be opened because the data key is missing (0: all fine). */
+    /** How many encrypted recordings can't be opened now: the key is missing, or it isn't the one they were sealed with. */
     private val _unreadable = MutableStateFlow(0)
     val unreadable: StateFlow<Int> = _unreadable
-
-    /** The data key couldn't be had the last time it was needed: auto-delete then leaves encrypted recordings alone. */
-    @Volatile private var keyLost = false
 
     /** Held while a recording file is sealed or deleted, so sealing never brings back a deleted recording. */
     private val fileLock = Any()
@@ -143,17 +144,14 @@ class RecordingStore(private val context: Context, private val scope: CoroutineS
         val f = metaFile(audio)
         if (!f.baseFile.exists()) return@runCatching null
         val bytes = f.readFully()
-        val plain = if (!SealedFile.isSealed(bytes)) bytes else {
-            val key = keys.get(create = false) ?: return@runCatching null
-            SealedFile.open(key, bytes)
-        }
+        val plain = if (!SealedFile.isSealed(bytes)) bytes else keys.openSealed(bytes) ?: return@runCatching null
         json.decodeFromString(RecordingMeta.serializer(), plain.decodeToString())
     }.getOrNull()
 
     /**
      * Saves the notes of [audio]. An ordinary file stays ordinary (the recorder's path during a call: no key is
-     * asked for); notes that are already encrypted are written encrypted again, and left alone when the key
-     * can't be had.
+     * asked for); notes that are already encrypted are written encrypted again, and left alone when they
+     * can't be opened.
      */
     fun writeMeta(audio: File, meta: RecordingMeta) {
         runCatching {
@@ -161,8 +159,8 @@ class RecordingStore(private val context: Context, private val scope: CoroutineS
             var bytes = json.encodeToString(RecordingMeta.serializer(), meta).encodeToByteArray()
             synchronized(metaLock) {
                 if (f.baseFile.exists() && SealedFile.isSealed(f.baseFile)) {
-                    val key = keys.get(create = false) ?: return@runCatching
-                    bytes = SealedFile.sealChecked(key, bytes) ?: return@runCatching
+                    keys.openSealed(f.readFully()) ?: return@runCatching
+                    bytes = keys.sealNew(bytes) ?: return@runCatching
                 }
                 val out = f.startWrite()
                 try {
@@ -207,14 +205,17 @@ class RecordingStore(private val context: Context, private val scope: CoroutineS
     }
 
     /** "Forgot PIN?" with "delete recordings": everything in the folder. */
-    suspend fun deleteAll() = withContext(Dispatchers.IO) {
-        synchronized(fileLock) {
-            dir.listFiles()?.forEach { if (it.name !in inProgress && !it.name.removeSuffix(".json").let { n -> n in inProgress }) it.delete() }
+    suspend fun deleteAll(): Boolean = withContext(Dispatchers.IO) {
+        fun left() = dir.listFiles().orEmpty().filter { it.name !in inProgress && it.name.removeSuffix(".json") !in inProgress }
+        val gone = synchronized(fileLock) {
+            left().forEach { it.delete() }
+            left().isEmpty()
         }
         wipeTemp(playback = true, sharedOlderThanMs = 0)
         val all = load()
         _list.value = all
         runCatching { checkKey(all) }
+        gone
     }
 
     /** Deletes recordings older than [policy]; returns how many. */
@@ -224,8 +225,8 @@ class RecordingStore(private val context: Context, private val scope: CoroutineS
         val old = AutoDeletePolicy.expired(all, { it.meta.startedAt }, { it.file.name in inProgress }, System.currentTimeMillis(), policy.days)
         var deleted = 0
         for (r in old) {
-            // An encrypted recording that can't be opened right now (the key is missing) is never deleted on its own.
-            if (keyLost && SealedFile.isSealed(r.file)) continue
+            // An encrypted recording that can't be opened right now is never deleted on its own.
+            if (SealedFile.isSealed(r.file) && !audioOpens(r.file)) continue
             synchronized(fileLock) {
                 r.file.delete()
                 metaFile(r.file).delete()
@@ -254,11 +255,12 @@ class RecordingStore(private val context: Context, private val scope: CoroutineS
             if (input == null) false
             else input.use { src -> resolver.openOutputStream(uri, "w")?.use { out -> src.copyTo(out) } != null }
         }.getOrDefault(false)
-        if (!ok) {
+        // A copy that stays pending is hidden, and Android deletes it after a week: then there is no copy.
+        val shown = ok && runCatching { resolver.update(uri, ContentValues().apply { put(MediaStore.Audio.Media.IS_PENDING, 0) }, null, null) }.getOrDefault(0) > 0
+        if (!shown) {
             runCatching { resolver.delete(uri, null, null) }
             return@withContext false
         }
-        runCatching { resolver.update(uri, ContentValues().apply { put(MediaStore.Audio.Media.IS_PENDING, 0) }, null, null) }
         readMeta(r.file)?.let { writeMeta(r.file, it.copy(copied = true)) }
         _list.value = load()
         true
@@ -345,7 +347,8 @@ class RecordingStore(private val context: Context, private val scope: CoroutineS
                 r.meta.complete && r.file.name !in inProgress && metaFile(r.file).baseFile.let { it.isFile && it.length() > 0 && !SealedFile.isSealed(it) }
             }
             if (pending.isEmpty() && !plainNotes) return
-            val key = keys.get(create = true) ?: return
+            // When the key is lost, new recordings get a new one; the lost one is kept for the earlier recordings.
+            val key = keys.keyForNew() ?: return
             if (plainNotes) sealMetas(key, all)
             for (r in pending) {
                 if (busy()) return
@@ -358,18 +361,43 @@ class RecordingStore(private val context: Context, private val scope: CoroutineS
         }
     }
 
-    /** Whether the encrypted recordings in [all] can be opened (asks the secure hardware once per run). */
+    /** Counts the encrypted recordings in [all] that can't be opened, and asks again by itself while the phone is busy. */
     private fun checkKey(all: List<Recording>) {
-        val sealed = all.count { SealedFile.isSealed(it.file) }
-        if (sealed == 0) {
-            keyLost = false
+        val sealed = all.filter { SealedFile.isSealed(it.file) }
+        if (sealed.isEmpty()) {
             _unreadable.value = 0
             return
         }
-        val ok = keys.get(create = false) != null
-        keyLost = !ok
-        _unreadable.value = if (ok) 0 else sealed
+        val before = _unreadable.value
+        _unreadable.value = sealed.count { !opens(it.file) }
+        if (keys.state != DataKeyStore.State.BUSY) {
+            asked = 0
+            // They open again: the names come back too.
+            if (_unreadable.value < before) _list.value = load()
+        } else if (asked < ASK_AGAIN_MS.size) {
+            val pause = ASK_AGAIN_MS[asked++]
+            scope.launch(Dispatchers.IO) {
+                delay(pause)
+                keys.reset()
+                runCatching { checkKey(load()) }
+            }
+        }
     }
+
+    @Volatile private var asked = 0
+
+    /** Whether [file] can be opened, by its notes when they are sealed: small, and sealed at the same time. */
+    private fun opens(file: File): Boolean {
+        val notes = metaFile(file).baseFile
+        return if (notes.isFile && SealedFile.isSealed(notes)) keys.openSealed(notes.readBytes()) != null else audioOpens(file)
+    }
+
+    /** Whether the audio itself can be opened. Reads a recording that is sealed in one piece whole. */
+    private fun audioOpens(file: File): Boolean = if (ChunkedSealedFile.isChunked(file)) chunkKey(file) != null else openSealed(file) != null
+
+    /** The data key the chunked recording [file] was sealed with, or null when there is none that opens it. */
+    private fun chunkKey(file: File): ByteArray? = (listOfNotNull(keys.get(create = false)) + keys.older())
+        .firstOrNull { key -> runCatching { ChunkedSealedFile.inputStream(key, file).use { it.read() } }.isSuccess }
 
     /** "Try again" on the Recordings screen: asks the secure hardware for the key once more. */
     fun retryKey() {
@@ -384,8 +412,7 @@ class RecordingStore(private val context: Context, private val scope: CoroutineS
      * for a chunked one ([ChunkedSealedFile.isChunked]): those are too big to hold in memory.
      */
     private fun openSealed(file: File): ByteArray? = try {
-        val key = keys.get(create = false)
-        if (key == null) null else SealedFile.open(key, file.readBytes())
+        keys.openSealed(file.readBytes())
     } catch (e: Throwable) {
         null
     }
@@ -399,7 +426,7 @@ class RecordingStore(private val context: Context, private val scope: CoroutineS
     private fun decryptChunkedInto(file: File, dir: File, beforeRename: (part: File) -> Unit = {}): File? {
         var part: File? = null
         return try {
-            val key = keys.get(create = false) ?: return null
+            val key = chunkKey(file) ?: return null
             dir.mkdirs()
             val tmp = File(dir, file.name + "." + System.nanoTime() + PART)
             part = tmp
@@ -427,8 +454,7 @@ class RecordingStore(private val context: Context, private val scope: CoroutineS
             // Decrypted chunk by chunk while it is read. A chunk that doesn't check out makes the read fail, so
             // the copy being made from it fails as a whole (and is thrown away by the caller).
             return try {
-                val key = keys.get(create = false)
-                if (key == null) null else ChunkedSealedFile.inputStream(key, file)
+                chunkKey(file)?.let { ChunkedSealedFile.inputStream(it, file) }
             } catch (e: Throwable) {
                 null
             }
@@ -514,6 +540,7 @@ class RecordingStore(private val context: Context, private val scope: CoroutineS
          */
         const val MAX_SEAL_BYTES = 32L * 1024 * 1024
         private const val SEAL_TMP = ".seal.tmp"
+        private val ASK_AGAIN_MS = listOf(1_000L, 4_000L, 15_000L, 60_000L)
         /** A decrypted copy that is still being written. */
         private const val PART = ".part"
         private const val PLAY_DIR = "playback"

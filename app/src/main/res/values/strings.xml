@@ -11,7 +11,9 @@
     <string name="lock_erase_sure_title">Erase it for good?</string>
     <string name="lock_erase_sure_body">This can\'t be undone. CallCtrl closes and starts as if it was just installed.</string>
     <string name="lock_erase_confirm">Erase everything</string>
-    <string name="lock_erase_failed">Android didn\'t erase anything. Try again, or clear CallCtrl\'s storage in Android\'s settings.</string>
+    <string name="lock_erase_failed">The app lock is still on: something couldn\'t be deleted. Try again, or clear CallCtrl\'s storage in Android\'s settings.</string>
+    <string name="not_saved">Not saved yet: the phone\'s storage is full, or its secure storage doesn\'t give the key. CallCtrl keeps trying for as long as it runs; until then the change is only in memory.</string>
+    <string name="notes_not_deleted">The call history is cleared, but something of your notes couldn\'t be deleted. Try clearing it again.</string>
     <string name="lock_reset_prompt_title">Reset CallCtrl\'s app lock</string>
     <string name="lock_reset_prompt_subtitle">Use your phone\'s screen lock to confirm it\'s you</string>
     <string name="lock_reset_prompt_failed">Couldn\'t show the screen lock prompt</string>
@@ -454,8 +456,7 @@
     <string name="note_hint">Tap a call to add a note or tags.</string>
     <string name="note_edit">Add or change the note</string>
     <string name="note_has">Has a note</string>
-    <string name="note_unreadable">Your notes are stored encrypted and can\'t be opened right now. They are kept. Tap here to try again.</string>
-    <string name="note_save_failed">Couldn\'t save the note</string>
+    <string name="note_unreadable">Your earlier notes are stored encrypted and can\'t be opened right now. They are kept, and come back by themselves when they can. You can add new ones. Tap here to try again.</string>
 
     <!-- History export -->
     <string name="history_export">Export call history</string>
@@ -466,6 +467,7 @@
         <item quantity="other">%1$d calls exported</item>
     </plurals>
     <string name="history_export_failed">Couldn\'t write the file</string>
+    <string name="history_without_notes">Exported, but without some notes and tags</string>
 
     <!-- Call-back reminders -->
     <string name="ch_reminder">Call-back reminders</string>
@@ -496,7 +498,7 @@
     <string name="reminders_empty_body">Tap a call in Recents and choose \"Remind me to call back\".</string>
     <string name="reminders_footer">Tap a reminder to remove it.</string>
     <string name="reminders_unreadable">Can\'t open your reminders</string>
-    <string name="reminders_unreadable_body">They are stored encrypted and can\'t be opened right now. They are kept.</string>
+    <string name="reminders_unreadable_body">They are stored encrypted and can\'t be opened right now. They are kept, and come back by themselves when they can. You can set new ones from Recents.</string>
     <string name="reminder_remove_title">Remove this reminder?</string>
     <string name="reminder_remove_body">You won\'t be reminded to call back.</string>
     <string name="reminder_remove">Remove</string>
@@ -551,4 +553,39 @@
     <string name="history_open_confirm">Open</string>
     <string name="history_opened_saved">Saved as a CSV file</string>
     <string name="history_not_protected">That isn\'t a password-protected CallCtrl export</string>
+    <string name="note_aside">Your earlier notes are stored encrypted and can\'t be opened. They are kept, and come back by themselves if they can be opened again. You can add new ones.</string>
+    <string name="lock_cancel">Cancel</string>
+    <string name="lock_key_lost">Your PIN isn\'t wrong: this phone can\'t use the secure key behind it any more. That can happen after a phone update. Nothing was deleted.</string>
+    <string name="lock_key_lost_fingerprint">Unlock with your fingerprint, then choose a PIN again. It can be the same one.</string>
+    <string name="lock_key_lost_forgot">A later phone update may bring the key back. Without it, the only way in is \"Forgot PIN?\". It first says what would be lost.</string>
+    <string name="lock_key_still_lost">The key still can\'t be used.</string>
+    <string name="lock_lost_fingerprint_changed">A fingerprint was added or removed on this phone, so the fingerprint can\'t open the lock either.</string>
+    <string name="lock_lost_fingerprint_failed">Your fingerprint couldn\'t open the lock. Nothing was changed. Try again, or restart the phone first.</string>
+    <string name="lock_no_answer">The phone\'s secure storage didn\'t answer, so your PIN couldn\'t be checked. This doesn\'t count as a wrong try. Try again in a moment. If this keeps happening, restart the phone.</string>
+    <string name="lock_renew_intro">The fingerprint opened the lock and nothing was lost. Choose a PIN of at least %1$d digits; the same one as before is fine.</string>
+    <string name="lock_renew_title">Choose your PIN again</string>
+    <string name="lock_try_again">Try again</string>
+    <string name="lock_try_pin">Enter the PIN anyway</string>
+    <string name="rules_unreadable">Your screening rules can\'t be read</string>
+    <string name="rules_unreadable_note">Calls aren\'t screened now. Open Settings, Call screening.</string>
+    <string name="rules_unreadable_body">The file on this phone with your rules is damaged, and so is its second copy. Nothing was deleted. Until this is solved, calls that a rule would reject or silence ring as usual. Numbers on the phone\'s own blocked list stay blocked.</string>
+    <string name="rules_start_new">Start over</string>
+    <string name="rules_start_new_body">Call screening starts without rules and is off. The damaged file is kept in the app, but CallCtrl can\'t read it.</string>
+    <string name="rules_not_saved">Not saved</string>
+    <string name="rules_still">They still can\'t be read.</string>
+    <string name="quiet_unreadable">Your quiet hours can\'t be read</string>
+    <string name="quiet_unreadable_note">Calls ring at all hours now. Open Settings, Quiet mode.</string>
+    <string name="quiet_unreadable_body">The file on this phone with your quiet hours is damaged, and so is its second copy. Nothing was deleted. Until this is solved, calls ring at all hours.</string>
+    <string name="quiet_start_new_body">Quiet mode starts with the default hours and is off. The damaged file is kept in the app, but CallCtrl can\'t read it.</string>
+    <string name="quiet_import_failed">The settings were imported, but not the quiet hours: those on this phone can\'t be read.</string>
+    <string name="settings_file_unreadable">Not possible now: your settings can\'t be read. Open the app again to try again or start over.</string>
+    <string name="settings_unreadable">Your settings can\'t be read</string>
+    <string name="settings_unreadable_body">The file with your settings is damaged or empty. Nothing was changed. Until it can be read, the standard settings count, with everything that hides or protects something turned on, and changes to settings aren\'t saved.</string>
+    <string name="settings_unreadable_try_again">Try again</string>
+    <string name="settings_unreadable_start_over">Start over</string>
+    <string name="settings_unreadable_still">The settings still can\'t be read.</string>
+    <string name="settings_unreadable_sure">Start over with the standard settings?</string>
+    <string name="settings_unreadable_sure_body">Your own settings have to be made again. Options such as \"Hide in screenshots\" will be off. The damaged file is kept.</string>
+    <string name="settings_unreadable_back">Back</string>
+    <string name="settings_unreadable_failed">That didn\'t work.</string>
 </resources>

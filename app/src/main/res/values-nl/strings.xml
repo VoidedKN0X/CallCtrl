@@ -11,7 +11,9 @@
     <string name="lock_erase_sure_title">Definitief wissen?</string>
     <string name="lock_erase_sure_body">Dit kan niet ongedaan gemaakt worden. CallCtrl sluit en begint alsof het net geïnstalleerd is.</string>
     <string name="lock_erase_confirm">Alles wissen</string>
-    <string name="lock_erase_failed">Android heeft niets gewist. Probeer het opnieuw, of wis de opslag van CallCtrl in de instellingen van Android.</string>
+    <string name="lock_erase_failed">De app-vergrendeling staat nog aan: iets kon niet verwijderd worden. Probeer het opnieuw, of wis de opslag van CallCtrl in de instellingen van Android.</string>
+    <string name="not_saved">Nog niet bewaard: de opslag van de telefoon is vol, of de beveiligde opslag geeft de sleutel niet. CallCtrl blijft proberen zolang het draait; tot dan staat de wijziging alleen in het geheugen.</string>
+    <string name="notes_not_deleted">De gespreksgeschiedenis is gewist, maar iets van je notities kon niet worden verwijderd. Wis de geschiedenis nog eens.</string>
     <string name="lock_reset_prompt_title">App-vergrendeling van CallCtrl resetten</string>
     <string name="lock_reset_prompt_subtitle">Bevestig met de schermvergrendeling van je telefoon dat jij het bent</string>
     <string name="lock_reset_prompt_failed">De schermvergrendeling kon niet getoond worden</string>
@@ -442,8 +444,7 @@
     <string name="note_hint">Tik op een oproep om een notitie of tags toe te voegen.</string>
     <string name="note_edit">De notitie toevoegen of wijzigen</string>
     <string name="note_has">Heeft een notitie</string>
-    <string name="note_unreadable">Je notities zijn versleuteld bewaard en kunnen nu niet geopend worden. Ze blijven bewaard. Tik hier om opnieuw te proberen.</string>
-    <string name="note_save_failed">De notitie kon niet bewaard worden</string>
+    <string name="note_unreadable">Je eerdere notities zijn versleuteld bewaard en kunnen nu niet geopend worden. Ze blijven bewaard en komen vanzelf terug zodra het kan. Je kunt nieuwe toevoegen. Tik hier om opnieuw te proberen.</string>
 
     <!-- History export -->
     <string name="history_export">Oproepgeschiedenis exporteren</string>
@@ -454,6 +455,7 @@
         <item quantity="other">%1$d oproepen geëxporteerd</item>
     </plurals>
     <string name="history_export_failed">Het bestand kon niet geschreven worden</string>
+    <string name="history_without_notes">Geëxporteerd, maar zonder enkele notities en tags</string>
 
     <!-- Call-back reminders -->
     <string name="ch_reminder">Terugbelherinneringen</string>
@@ -484,7 +486,7 @@
     <string name="reminders_empty_body">Tik op een oproep in Recent en kies \"Herinner me eraan terug te bellen\".</string>
     <string name="reminders_footer">Tik op een herinnering om ze te verwijderen.</string>
     <string name="reminders_unreadable">Je herinneringen kunnen niet geopend worden</string>
-    <string name="reminders_unreadable_body">Ze zijn versleuteld bewaard en kunnen nu niet geopend worden. Ze blijven bewaard.</string>
+    <string name="reminders_unreadable_body">Ze zijn versleuteld bewaard en kunnen nu niet geopend worden. Ze blijven bewaard en komen vanzelf terug zodra het kan. Je kunt nieuwe instellen vanuit Recent.</string>
     <string name="reminder_remove_title">Deze herinnering verwijderen?</string>
     <string name="reminder_remove_body">Je wordt er niet aan herinnerd om terug te bellen.</string>
     <string name="reminder_remove">Verwijderen</string>
@@ -539,4 +541,39 @@
     <string name="history_open_confirm">Openen</string>
     <string name="history_opened_saved">Bewaard als CSV-bestand</string>
     <string name="history_not_protected">Dat is geen met wachtwoord beveiligde export van CallCtrl</string>
+    <string name="note_aside">Je eerdere notities zijn versleuteld bewaard en kunnen niet geopend worden. Ze blijven bewaard en komen vanzelf terug als ze weer open kunnen. Je kunt nieuwe toevoegen.</string>
+    <string name="lock_cancel">Annuleren</string>
+    <string name="lock_key_lost">Je pincode is niet fout: deze telefoon kan de beveiligde sleutel erachter niet meer gebruiken. Dat kan na een update van de telefoon gebeuren. Er is niets verwijderd.</string>
+    <string name="lock_key_lost_fingerprint">Ontgrendel met je vingerafdruk en kies daarna opnieuw een pincode. Het mag dezelfde zijn.</string>
+    <string name="lock_key_lost_forgot">Een latere update van de telefoon kan de sleutel terugbrengen. Zonder sleutel kom je er alleen in met \"Pincode vergeten?\". Daar staat eerst wat je zou verliezen.</string>
+    <string name="lock_key_still_lost">De sleutel is nog altijd niet bruikbaar.</string>
+    <string name="lock_lost_fingerprint_changed">Er is een vingerafdruk toegevoegd of verwijderd op deze telefoon, dus de vingerafdruk kan de vergrendeling ook niet openen.</string>
+    <string name="lock_lost_fingerprint_failed">Je vingerafdruk kon de vergrendeling niet openen. Er is niets veranderd. Probeer het opnieuw, of herstart eerst de telefoon.</string>
+    <string name="lock_no_answer">De beveiligde opslag van de telefoon antwoordde niet, dus je pincode kon niet worden gecontroleerd. Dit telt niet als een foute poging. Probeer het zo meteen opnieuw. Blijft dit gebeuren, start de telefoon dan opnieuw op.</string>
+    <string name="lock_renew_intro">De vingerafdruk heeft de vergrendeling geopend en er is niets verloren. Kies een pincode van minstens %1$d cijfers; dezelfde als voorheen mag.</string>
+    <string name="lock_renew_title">Kies je pincode opnieuw</string>
+    <string name="lock_try_again">Opnieuw proberen</string>
+    <string name="lock_try_pin">Toch de pincode invoeren</string>
+    <string name="rules_unreadable">Je screeningregels zijn niet te lezen</string>
+    <string name="rules_unreadable_note">Oproepen worden nu niet gescreend. Open Instellingen, Oproepscreening.</string>
+    <string name="rules_unreadable_body">Het bestand op deze telefoon met je regels is beschadigd, en de tweede kopie ook. Er is niets verwijderd. Tot dit opgelost is, gaan oproepen die een regel zou weigeren of dempen gewoon over. Nummers op de blokkeerlijst van de telefoon zelf blijven geblokkeerd.</string>
+    <string name="rules_start_new">Opnieuw beginnen</string>
+    <string name="rules_start_new_body">Oproepscreening begint zonder regels en staat uit. Het beschadigde bestand blijft in de app bewaard, maar CallCtrl kan het niet lezen.</string>
+    <string name="rules_not_saved">Niet bewaard</string>
+    <string name="rules_still">Ze zijn nog steeds niet te lezen.</string>
+    <string name="quiet_unreadable">Je stille uren zijn niet te lezen</string>
+    <string name="quiet_unreadable_note">Oproepen gaan nu op elk uur over. Open Instellingen, Stille modus.</string>
+    <string name="quiet_unreadable_body">Het bestand op deze telefoon met je stille uren is beschadigd, en de tweede kopie ook. Er is niets verwijderd. Tot dit opgelost is, gaan oproepen op elk uur over.</string>
+    <string name="quiet_start_new_body">De stille modus begint met de standaarduren en staat uit. Het beschadigde bestand blijft in de app bewaard, maar CallCtrl kan het niet lezen.</string>
+    <string name="quiet_import_failed">De instellingen zijn geïmporteerd, maar de stille uren niet: die op deze telefoon zijn niet te lezen.</string>
+    <string name="settings_file_unreadable">Kan nu niet: je instellingen kunnen niet gelezen worden. Open de app opnieuw om het nog eens te proberen of opnieuw te beginnen.</string>
+    <string name="settings_unreadable">Je instellingen kunnen niet gelezen worden</string>
+    <string name="settings_unreadable_body">Het bestand met je instellingen is beschadigd of leeg. Er is niets gewijzigd. Zolang het niet gelezen kan worden, gelden de standaardinstellingen, met alles wat iets verbergt of beschermt ingeschakeld, en worden wijzigingen van instellingen niet bewaard.</string>
+    <string name="settings_unreadable_try_again">Opnieuw proberen</string>
+    <string name="settings_unreadable_start_over">Opnieuw beginnen</string>
+    <string name="settings_unreadable_still">De instellingen kunnen nog steeds niet gelezen worden.</string>
+    <string name="settings_unreadable_sure">Opnieuw beginnen met de standaardinstellingen?</string>
+    <string name="settings_unreadable_sure_body">Je moet je eigen instellingen opnieuw maken. Opties zoals \"Verbergen in screenshots\" staan dan uit. Het beschadigde bestand wordt bewaard.</string>
+    <string name="settings_unreadable_back">Terug</string>
+    <string name="settings_unreadable_failed">Dat is niet gelukt.</string>
 </resources>

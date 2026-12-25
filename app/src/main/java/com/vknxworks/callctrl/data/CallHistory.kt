@@ -155,16 +155,18 @@ class CallHistory(private val context: Context, private val scope: CoroutineScop
 object Blocked {
     fun canBlock(context: Context): Boolean = runCatching { BlockedNumberContract.canCurrentUserBlockNumbers(context) }.getOrDefault(false)
 
-    suspend fun list(context: Context): List<Pair<Long, String>> = withContext(Dispatchers.IO) {
+    suspend fun list(context: Context): List<Pair<Long, String>> = listOrNull(context).orEmpty()
+
+    /** Null when Android gave no list: for a file that would look whole without it. */
+    suspend fun listOrNull(context: Context): List<Pair<Long, String>>? = withContext(Dispatchers.IO) {
         runCatching {
             val out = ArrayList<Pair<Long, String>>()
             context.contentResolver.query(
                 BlockedNumberContract.BlockedNumbers.CONTENT_URI,
                 arrayOf(BlockedNumberContract.BlockedNumbers.COLUMN_ID, BlockedNumberContract.BlockedNumbers.COLUMN_ORIGINAL_NUMBER),
                 null, null, null,
-            )?.use { c -> while (c.moveToNext()) out += c.getLong(0) to (c.getString(1) ?: "") }
-            out
-        }.getOrDefault(emptyList())
+            )?.use { c -> while (c.moveToNext()) out += c.getLong(0) to (c.getString(1) ?: ""); out }
+        }.getOrNull()
     }
 
     suspend fun isBlocked(context: Context, number: String): Boolean = withContext(Dispatchers.IO) {
