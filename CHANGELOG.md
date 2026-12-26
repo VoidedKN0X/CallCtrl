@@ -11,6 +11,7 @@ CHECKED_LINE
 ### Fixed
 - **Exporting the call history never replaces an earlier export with nothing.** When the call history couldn't be read, CallCtrl took that for "no calls", said that it had exported 0 calls, and wrote an empty list over the file if you had picked an existing one. It now reads everything first, and says that nothing was saved.
 - An existing file you picked stays when it can't be opened for writing. Before, CallCtrl deleted it.
+- After a wrong PIN, some of the keys you had pressed lost their background.
 
 ## v0.15.3 (2026-12-25)
 
