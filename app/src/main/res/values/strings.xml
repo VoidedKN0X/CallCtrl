@@ -11,7 +11,7 @@
     <string name="lock_erase_sure_title">Erase it for good?</string>
     <string name="lock_erase_sure_body">This can\'t be undone. CallCtrl closes and starts as if it was just installed.</string>
     <string name="lock_erase_confirm">Erase everything</string>
-    <string name="lock_erase_failed">The app lock is still on: something couldn\'t be deleted. Try again, or clear CallCtrl\'s storage in Android\'s settings.</string>
+    <string name="lock_erase_failed">The app lock is still on: not everything could be deleted. Try again.</string>
     <string name="not_saved">Not saved yet: the phone\'s storage is full, or its secure storage doesn\'t give the key. CallCtrl keeps trying for as long as it runs; until then the change is only in memory.</string>
     <string name="notes_not_deleted">The call history is cleared, but something of your notes couldn\'t be deleted. Try clearing it again.</string>
     <string name="lock_reset_prompt_title">Reset CallCtrl\'s app lock</string>

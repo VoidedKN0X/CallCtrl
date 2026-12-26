@@ -158,6 +158,10 @@ Turn it on under **Settings > Privacy and security > App lock** (tap your profil
 - CallCtrl is left out of Android's cloud backup and its phone-to-phone transfer.
 - The Support, Report a bug, Source code and Licence links on the You page open in your browser, only when you tap them.
 
+## Security
+
+Found a security problem? Please don't open a public issue: [report it privately](https://github.com/VoidedKN0X/CallCtrl/security/advisories/new). [SECURITY.md](SECURITY.md) says what counts, which versions get fixes and how releases are built and protected.
+
 ## How CallCtrl is made
 
 CallCtrl is a one-person project by VoidedKN0X (VKNXWorks). Much of the code is written with the help of AI (Claude, by Anthropic). I decide what the app does, review the changes and use the app myself. Every change is listed in the [changelog](CHANGELOG.md), and you can read every line of code here.
@@ -185,8 +189,6 @@ Or open the folder in Android Studio and press **Run** with your phone connected
 ## Support the project
 
 CallCtrl is free and open source. If it's useful to you, you can support development on [GitHub Sponsors](https://github.com/sponsors/VoidedKN0X). In the app, tap your profile picture: **About** at the bottom of the You page has **Support CallCtrl** and **Report a bug**, which opens the [issue tracker](https://github.com/VoidedKN0X/CallCtrl/issues). Please report bugs and ideas with the [bug report and feature request forms](https://github.com/VoidedKN0X/CallCtrl/issues/new/choose). Starring the repo helps too.
-
-Found a security problem? Please don't open a public issue; see [SECURITY.md](SECURITY.md).
 
 ## The Ctrl series
 

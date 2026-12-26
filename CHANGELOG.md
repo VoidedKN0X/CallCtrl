@@ -8,9 +8,17 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 CHECKED_LINE
 
+### Changed
+- **Turning on fingerprint unlock asks for your PIN first.** That way nobody can add their own finger while the app happens to be open. If it is on already, nothing changes.
+
 ### Fixed
 - **Exporting the call history never replaces an earlier export with nothing.** When the call history couldn't be read, CallCtrl took that for "no calls", said that it had exported 0 calls, and wrote an empty list over the file if you had picked an existing one. It now reads everything first, and says that nothing was saved.
 - An existing file you picked stays when it can't be opened for writing. Before, CallCtrl deleted it.
+- Turning the lock off is refused when the app locks at that same moment.
+- Back and Cancel no longer leave a PIN page while your PIN is being checked or saved. The page says "Saving…" meanwhile.
+- The PIN keys no longer move when a longer message comes or goes.
+- With the phone on its side, the PIN keys are beside the title. Before, some or all of them were below the edge of the screen.
+- The message when "Forgot PIN?" couldn't delete everything is short enough to be read whole.
 - After a wrong PIN, some of the keys you had pressed lost their background.
 
 ## v0.15.3 (2026-12-25)

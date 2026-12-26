@@ -11,7 +11,7 @@
     <string name="lock_erase_sure_title">Definitief wissen?</string>
     <string name="lock_erase_sure_body">Dit kan niet ongedaan gemaakt worden. CallCtrl sluit en begint alsof het net geïnstalleerd is.</string>
     <string name="lock_erase_confirm">Alles wissen</string>
-    <string name="lock_erase_failed">De app-vergrendeling staat nog aan: iets kon niet verwijderd worden. Probeer het opnieuw, of wis de opslag van CallCtrl in de instellingen van Android.</string>
+    <string name="lock_erase_failed">De vergrendeling staat nog aan: niet alles is gewist. Probeer opnieuw.</string>
     <string name="not_saved">Nog niet bewaard: de opslag van de telefoon is vol, of de beveiligde opslag geeft de sleutel niet. CallCtrl blijft proberen zolang het draait; tot dan staat de wijziging alleen in het geheugen.</string>
     <string name="notes_not_deleted">De gespreksgeschiedenis is gewist, maar iets van je notities kon niet worden verwijderd. Wis de geschiedenis nog eens.</string>
     <string name="lock_reset_prompt_title">App-vergrendeling van CallCtrl resetten</string>

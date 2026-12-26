@@ -12,7 +12,7 @@
     <string name="lock_erase_sure_title">Effacer définitivement ?</string>
     <string name="lock_erase_sure_body">C\'est irréversible. CallCtrl se ferme et redémarre comme après l\'installation.</string>
     <string name="lock_erase_confirm">Tout effacer</string>
-    <string name="lock_erase_failed">Le verrouillage est toujours actif : un élément n\'a pas pu être supprimé. Réessayez, ou effacez le stockage de CallCtrl dans les paramètres Android.</string>
+    <string name="lock_erase_failed">Verrouillage toujours actif : tout n\'a pas été supprimé. Réessayez.</string>
     <string name="not_saved">Pas encore enregistré : le stockage du téléphone est plein, ou son stockage sécurisé ne donne pas la clé. CallCtrl continue d\'essayer tant qu\'il fonctionne ; d\'ici là, la modification n\'est qu\'en mémoire.</string>
     <string name="notes_not_deleted">L\'historique des appels est effacé, mais une partie de vos notes n\'a pas pu être supprimée. Effacez-le encore une fois.</string>
     <string name="lock_reset_prompt_title">Réinitialiser le verrouillage de CallCtrl</string>

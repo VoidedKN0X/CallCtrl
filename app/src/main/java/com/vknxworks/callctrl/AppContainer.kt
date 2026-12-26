@@ -12,7 +12,6 @@ import com.vknxworks.callctrl.data.notes.CallNotesStore
 import com.vknxworks.callctrl.data.quiet.QuietStore
 import com.vknxworks.callctrl.data.reminders.Reminders
 import com.vknxworks.callctrl.data.screening.ScreeningStore
-import com.vknxworks.callctrl.data.settings.AppSettings
 import com.vknxworks.callctrl.data.settings.SettingsRepository
 import com.vknxworks.callctrl.recording.RecordingStore
 import com.vknxworks.callctrl.ui.lock.AppLock
@@ -80,9 +79,8 @@ class AppContainer(val context: Context) {
         withContext(Dispatchers.Default) { vault.setUp(pin) }
     }
 
-    fun disableLock() {
-        vault.disable()
-    }
+    /** After the PIN was confirmed. Nothing is sealed with the lock here. Throws, still on, when it can't or the app locked. */
+    fun disableLock() = vault.turnOff()
 
     /**
      * "Forgot PIN?", after the screen lock linked to the app lock was entered (without it the lock screen only

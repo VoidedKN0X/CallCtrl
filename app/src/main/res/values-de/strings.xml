@@ -12,7 +12,7 @@
     <string name="lock_erase_sure_title">Endgültig löschen?</string>
     <string name="lock_erase_sure_body">Das lässt sich nicht rückgängig machen. CallCtrl schließt sich und startet wie frisch installiert.</string>
     <string name="lock_erase_confirm">Alles löschen</string>
-    <string name="lock_erase_failed">Die App-Sperre ist noch an: Etwas konnte nicht gelöscht werden. Versuche es erneut oder lösche den Speicher von CallCtrl in den Android-Einstellungen.</string>
+    <string name="lock_erase_failed">Die Sperre ist noch an: Nicht alles ist gelöscht. Versuche es erneut.</string>
     <string name="not_saved">Noch nicht gespeichert: Der Speicher des Smartphones ist voll, oder der sichere Speicher gibt den Schlüssel nicht heraus. CallCtrl versucht es weiter, solange es läuft; bis dahin ist die Änderung nur im Arbeitsspeicher.</string>
     <string name="notes_not_deleted">Der Anrufverlauf ist gelöscht, aber etwas von deinen Notizen konnte nicht gelöscht werden. Lösche den Verlauf noch einmal.</string>
     <string name="lock_reset_prompt_title">App-Sperre von CallCtrl zurücksetzen</string>
