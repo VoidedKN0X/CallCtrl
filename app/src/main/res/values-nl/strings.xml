@@ -454,6 +454,7 @@
         <item quantity="one">%1$d oproep geëxporteerd</item>
         <item quantity="other">%1$d oproepen geëxporteerd</item>
     </plurals>
+    <string name="history_export_unreadable">De oproepgeschiedenis is niet te lezen. Er is niets bewaard.</string>
     <string name="history_export_failed">Het bestand kon niet geschreven worden</string>
     <string name="history_without_notes">Geëxporteerd, maar zonder enkele notities en tags</string>
 

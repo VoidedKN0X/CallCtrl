@@ -467,6 +467,7 @@
         <item quantity="one">%1$d Anruf exportiert</item>
         <item quantity="other">%1$d Anrufe exportiert</item>
     </plurals>
+    <string name="history_export_unreadable">Die Anrufliste ist nicht lesbar. Es wurde nichts gespeichert.</string>
     <string name="history_export_failed">Datei konnte nicht geschrieben werden</string>
     <string name="history_without_notes">Exportiert, aber ohne einige Notizen und Tags</string>
 

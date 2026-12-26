@@ -492,9 +492,10 @@ private fun exportType(type: Int): ExportType = when (type) {
 }
 
 /** The whole call log with notes and tags, as the lines of a history export. Slow: call off the main thread. */
-private suspend fun historyRows(context: Context): List<ExportCall> {
+/** Null when the call history can't be read. */
+private suspend fun historyRows(context: Context): List<ExportCall>? {
     val c = context.container
-    val calls: List<CallEntry> = c.history.all()
+    val calls: List<CallEntry> = c.history.all() ?: return null
     val notes = c.notes.notes.value
     val sims = Phone.callAccounts(context).associate { it.handle.id to it.label }
     // Contact names by the last nine digits of their numbers: one walk through the contacts, not one look-up per call.
@@ -537,23 +538,30 @@ fun HistoryExportRow() {
         scope.launch {
             // Waits until the notes were read, so the rows below have them.
             val whole = context.container.notes.whole()
-            val count = withContext(Dispatchers.IO) {
+            // Everything is read before the file is opened: opening empties one that you picked to replace.
+            val rows = withContext(Dispatchers.IO) { runCatching { historyRows(context) }.getOrNull() }
+            var begun = false
+            val count = if (rows == null) null else withContext(Dispatchers.IO) {
                 runCatching {
-                    val rows = historyRows(context)
                     val csv = HistoryExport.csv(rows).toByteArray(Charsets.UTF_8)
                     val stream = context.contentResolver.openOutputStream(uri, "wt") ?: error("no stream")
+                    begun = true
                     if (protect == null) stream.use { it.write(csv) }
                     else ProtectingOutputStream(stream, protect).use { it.write(csv) }
                     rows.size
                 }.getOrNull()
             }
             protect?.fill('\u0000')
-            // Nothing half-written stays behind.
-            if (count == null) withContext(Dispatchers.IO) { runCatching { android.provider.DocumentsContract.deleteDocument(context.contentResolver, uri) } }
+            // Nothing half-written stays behind; an older file you picked does, when nothing was written.
+            if (count == null) withContext(Dispatchers.IO) {
+                if (begun) runCatching { DocumentsContract.deleteDocument(context.contentResolver, uri) }
+                else com.vknxworks.callctrl.data.ChosenFile.deleteIfEmpty(context.contentResolver, uri)
+            }
             busy = false
             Toast.makeText(
                 context,
                 when {
+                    rows == null -> context.getString(R.string.history_export_unreadable)
                     count == null -> context.getString(R.string.history_export_failed)
                     // Short, with the outcome first: Android cuts a longer message off.
                     !whole -> context.getString(R.string.history_without_notes)
@@ -576,7 +584,7 @@ fun HistoryExportRow() {
         }
         if (pw == null) {
             // The app was restarted while the file picker was open: the password is gone, so nothing is written.
-            scope.launch(Dispatchers.IO) { discardEmpty(context, uri) }
+            scope.launch(Dispatchers.IO) { com.vknxworks.callctrl.data.ChosenFile.deleteIfEmpty(context.contentResolver, uri) }
             Toast.makeText(context, R.string.history_export_failed, Toast.LENGTH_LONG).show()
             return@rememberLauncherForActivityResult
         }
@@ -864,12 +872,5 @@ fun SettingsFileGroup() {
                 },
             )
         }
-    }
-}
-
-/** Removes the file at [uri] when there's nothing in it: the file page made it and nothing was written. An older file you picked stays. */
-private fun discardEmpty(context: Context, uri: Uri) {
-    runCatching {
-        if (context.contentResolver.openInputStream(uri)?.use { it.read() } == -1) DocumentsContract.deleteDocument(context.contentResolver, uri)
     }
 }

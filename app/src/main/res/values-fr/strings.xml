@@ -467,6 +467,7 @@
         <item quantity="one">%1$d appel exporté</item>
         <item quantity="other">%1$d appels exportés</item>
     </plurals>
+    <string name="history_export_unreadable">L\'historique d\'appels est illisible. Rien n\'a été enregistré.</string>
     <string name="history_export_failed">Impossible d\'écrire le fichier</string>
     <string name="history_without_notes">Exporté, mais sans certaines notes et tags</string>
 

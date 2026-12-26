@@ -466,6 +466,7 @@
         <item quantity="one">%1$d call exported</item>
         <item quantity="other">%1$d calls exported</item>
     </plurals>
+    <string name="history_export_unreadable">The call history can\'t be read. Nothing was saved.</string>
     <string name="history_export_failed">Couldn\'t write the file</string>
     <string name="history_without_notes">Exported, but without some notes and tags</string>
 

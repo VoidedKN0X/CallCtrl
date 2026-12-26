@@ -4,6 +4,14 @@ What changed in each CallCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.15.4 (2026-12-26)
+
+CHECKED_LINE
+
+### Fixed
+- **Exporting the call history never replaces an earlier export with nothing.** When the call history couldn't be read, CallCtrl took that for "no calls", said that it had exported 0 calls, and wrote an empty list over the file if you had picked an existing one. It now reads everything first, and says that nothing was saved.
+- An existing file you picked stays when it can't be opened for writing. Before, CallCtrl deleted it.
+
 ## v0.15.3 (2026-12-25)
 
 Checked before this release was published, on a Samsung Galaxy S9 with test builds shrunk like the released ones, made-up notes, reminders and screening rules, and stand-ins for a busy and a lost key and for the fingerprint, without internet, without access to calls and contacts, and without a crash: updating from 0.15.2 with the app lock on, where notes and reminders stayed; turning the lock off and on again; a busy key, after which the notes were back; a lost key, where new notes were saved and the old ones came back when the key worked again; the way back in with a fingerprint when the PIN's key was lost; damaged settings, which 0.15.2 silently replaced by the standard ones and this version says and keeps, with "Try again" and "Start over"; a damaged lock file, where the PIN still worked; damaged screening rules, which were said on their page and kept, with "Try again" and "Start over"; and "Forgot PIN?" to the end. **Only in automatic tests:** a full storage, a lock that can't be turned off or reset because nothing can be saved, and both lock files damaged. **Only read in the code:** what an export says when notes are missing, and that a protected export only removes an empty file. **Not tried:** real calls, call screening itself, recording, a phone that really lost its keys and a real fingerprint.

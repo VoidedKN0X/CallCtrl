@@ -71,9 +71,9 @@ class CallHistory(private val context: Context, private val scope: CoroutineScop
         }
     }
 
-    /** The whole call log (up to [max] calls, newest first), for the history export. */
-    suspend fun all(max: Int = 50_000): List<CallEntry> = withContext(Dispatchers.IO) {
-        runCatching { load(max) }.getOrDefault(emptyList())
+    /** The whole call log (up to [max] calls, newest first), for the history export. Null when it can't be read, which isn't "no calls". */
+    suspend fun all(max: Int = 50_000): List<CallEntry>? = withContext(Dispatchers.IO) {
+        runCatching { load(max) }.getOrNull()
     }
 
     private fun load(limit: Int = 1000): List<CallEntry> {
@@ -83,7 +83,7 @@ class CallHistory(private val context: Context, private val scope: CoroutineScop
             Calls.PHONE_ACCOUNT_ID, Calls.NEW, Calls.NUMBER_PRESENTATION,
         )
         // The newest 1000 calls are plenty for a phone screen and keep loading instant.
-        context.contentResolver.query(Calls.CONTENT_URI.buildUpon().appendQueryParameter(Calls.LIMIT_PARAM_KEY, limit.toString()).build(), proj, null, null, "${Calls.DATE} DESC")?.use { c ->
+        (context.contentResolver.query(Calls.CONTENT_URI.buildUpon().appendQueryParameter(Calls.LIMIT_PARAM_KEY, limit.toString()).build(), proj, null, null, "${Calls.DATE} DESC") ?: error("no answer")).use { c ->
             while (c.moveToNext()) {
                 out += CallEntry(
                     id = c.getLong(0),
