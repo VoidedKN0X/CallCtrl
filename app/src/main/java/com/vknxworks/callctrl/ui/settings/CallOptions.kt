@@ -491,8 +491,7 @@ private fun exportType(type: Int): ExportType = when (type) {
     else -> ExportType.MISSED
 }
 
-/** The whole call log with notes and tags, as the lines of a history export. Slow: call off the main thread. */
-/** Null when the call history can't be read. */
+/** The whole call log with notes and tags, as the lines of a history export. Null when it can't be read. Slow: call off the main thread. */
 private suspend fun historyRows(context: Context): List<ExportCall>? {
     val c = context.container
     val calls: List<CallEntry> = c.history.all() ?: return null
@@ -540,23 +539,17 @@ fun HistoryExportRow() {
             val whole = context.container.notes.whole()
             // Everything is read before the file is opened: opening empties one that you picked to replace.
             val rows = withContext(Dispatchers.IO) { runCatching { historyRows(context) }.getOrNull() }
-            var begun = false
             val count = if (rows == null) null else withContext(Dispatchers.IO) {
                 runCatching {
                     val csv = HistoryExport.csv(rows).toByteArray(Charsets.UTF_8)
-                    val stream = context.contentResolver.openOutputStream(uri, "wt") ?: error("no stream")
-                    begun = true
-                    if (protect == null) stream.use { it.write(csv) }
-                    else ProtectingOutputStream(stream, protect).use { it.write(csv) }
+                    com.vknxworks.callctrl.data.ChosenFile.write(context.contentResolver, uri) { out ->
+                        if (protect == null) out.write(csv) else ProtectingOutputStream(out, protect).use { it.write(csv) }
+                    }
                     rows.size
                 }.getOrNull()
             }
             protect?.fill('\u0000')
-            // Nothing half-written stays behind; an older file you picked does, when nothing was written.
-            if (count == null) withContext(Dispatchers.IO) {
-                if (begun) runCatching { DocumentsContract.deleteDocument(context.contentResolver, uri) }
-                else com.vknxworks.callctrl.data.ChosenFile.deleteIfEmpty(context.contentResolver, uri)
-            }
+            if (rows == null) withContext(Dispatchers.IO) { com.vknxworks.callctrl.data.ChosenFile.deleteIfEmpty(context.contentResolver, uri) }
             busy = false
             Toast.makeText(
                 context,
