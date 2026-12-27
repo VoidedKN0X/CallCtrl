@@ -6,10 +6,10 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v0.15.5 (2026-12-27)
 
-CHECKED_LINE
+Checked before this release was published, with test builds shrunk like the released ones that can't use the network, made-up calls and a made-up note, and without a crash. **On a Samsung Galaxy S9:** updating from 0.15.4 with the app lock on, where the PIN and the note stayed. **With CallCtrl ended by Android while the file page was open:** the settings were saved whole after the PIN; and when they couldn't be read, no new file was left and an earlier one stayed as it was. **On an Android emulator:** the made-up call history exported with a password and opened again into a CSV file; and with CallCtrl ended by Android while the place for that CSV file was chosen, 0.15.4 left an empty file without a word, and 0.15.5 left none and said so. **Only read in the code:** exporting screening rules or blocked numbers that can't be read. **Only in automatic tests:** a file that couldn't be written to its end. **Not tried again,** because nothing in them changed: turning the lock off and on, the fingerprint, languages, large text and the light theme. **Not tried:** real calls.
 
 ### Fixed
-- "Open a protected export" says so when Android closed CallCtrl while you chose where to save it, and leaves no empty file. Before, there was an empty file and no message. Found by reading the code.
+- "Open a protected export" says so when Android closed CallCtrl while you chose where to save it, and leaves no empty file. Before, there was an empty file and no message.
 - When your screening rules, blocked numbers or settings can't be read, exporting them leaves no empty file behind. Found by reading the code.
 - An exported file that couldn't be written to its end is deleted, not left half.
 
