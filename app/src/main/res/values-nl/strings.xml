@@ -577,4 +577,5 @@
     <string name="settings_unreadable_sure_body">Je moet je eigen instellingen opnieuw maken. Opties zoals \"Verbergen in screenshots\" staan dan uit. Het beschadigde bestand wordt bewaard.</string>
     <string name="settings_unreadable_back">Terug</string>
     <string name="settings_unreadable_failed">Dat is niet gelukt.</string>
+    <string name="history_open_again">Niets opgeslagen: Android sloot CallCtrl. Open de export opnieuw.</string>
 </resources>

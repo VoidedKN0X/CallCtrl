@@ -4,6 +4,15 @@ What changed in each CallCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.15.5 (2026-12-27)
+
+CHECKED_LINE
+
+### Fixed
+- "Open a protected export" says so when Android closed CallCtrl while you chose where to save it, and leaves no empty file. Before, there was an empty file and no message. Found by reading the code.
+- When your screening rules, blocked numbers or settings can't be read, exporting them leaves no empty file behind. Found by reading the code.
+- An exported file that couldn't be written to its end is deleted, not left half.
+
 ## v0.15.4 (2026-12-26)
 
 Checked before this release was published, with test builds shrunk like the released ones and a made-up note and calls, without internet, without access to calls and contacts, and without a crash. **On a Samsung Galaxy S9:** updating from 0.15.3 with the app lock on, where the note stayed; a wrong PIN, after which every key looked as before; turning the lock off and on again with a restart after each, also with Cancel and Back tapped while it was being saved; typing four digits, turning the phone and finishing the PIN, in Dutch and German with large text; exporting over an earlier export while the call history couldn't be read, where 0.15.3 replaced it with an empty list and this version left it as it was and said so; the same into a new file, where nothing was left behind; "Forgot PIN?" to the end, which erases CallCtrl's own data and closes it, after which a new note was saved and still there after a restart; and the first page in German. It opened in 0.31 seconds instead of 0.41 (average of three starts). **On an Android emulator:** the turned PIN page, the fingerprint, which now asks for the PIN first, the first page in Dutch and German, the lock page in French, and the pages with large text and in the light theme. **Only in automatic tests:** a lock that can't be turned off because the app locks at that moment, and an existing file that can't be opened for writing. **Not tried:** updating with reminders, the other pages in French, real calls, call screening, recording, and a real fingerprint.

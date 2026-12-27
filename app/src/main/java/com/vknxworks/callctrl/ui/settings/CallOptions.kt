@@ -633,10 +633,16 @@ private fun HistoryOpenProtectedRow() {
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
         val bytes = plain
         plain = null
-        if (uri == null || bytes == null) return@rememberLauncherForActivityResult
+        if (uri == null) return@rememberLauncherForActivityResult
+        if (bytes == null) {
+            // Android ended the app behind the file page: what was opened is gone, and it is never kept unprotected.
+            scope.launch(Dispatchers.IO) { com.vknxworks.callctrl.data.ChosenFile.deleteIfEmpty(context.contentResolver, uri) }
+            Toast.makeText(context, R.string.history_open_again, Toast.LENGTH_LONG).show()
+            return@rememberLauncherForActivityResult
+        }
         scope.launch {
             val ok = withContext(Dispatchers.IO) {
-                runCatching { (context.contentResolver.openOutputStream(uri, "wt") ?: error("no stream")).use { it.write(bytes) } }.isSuccess
+                runCatching { com.vknxworks.callctrl.data.ChosenFile.write(context.contentResolver, uri) { it.write(bytes) } }.isSuccess
             }
             Toast.makeText(context, if (ok) R.string.history_opened_saved else R.string.history_export_failed, Toast.LENGTH_LONG).show()
         }
@@ -753,6 +759,7 @@ fun SettingsFileGroup() {
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             val ok = withContext(Dispatchers.IO) {
+                var begun = false
                 runCatching {
                     val quiet = c.quiet.current()
                     // A file with the default hours would look as if they were yours.
@@ -760,9 +767,9 @@ fun SettingsFileGroup() {
                     val own = c.settings.load()
                     check(!c.settings.safe.unreadable.value)
                     val text = SettingsFile.export(own, quiet)
-                    val stream = context.contentResolver.openOutputStream(uri, "wt") ?: error("no stream")
-                    stream.use { it.write(text.toByteArray(Charsets.UTF_8)) }
-                }.isSuccess
+                    begun = true
+                    com.vknxworks.callctrl.data.ChosenFile.write(context.contentResolver, uri) { it.write(text.toByteArray(Charsets.UTF_8)) }
+                }.onFailure { if (!begun) com.vknxworks.callctrl.data.ChosenFile.deleteIfEmpty(context.contentResolver, uri) }.isSuccess
             }
             message = context.getString(if (ok) R.string.settings_file_exported else if (c.settings.safe.unreadable.value) R.string.settings_file_unreadable else if (c.quiet.file.unreadable.value) R.string.quiet_unreadable else R.string.settings_file_export_failed)
         }

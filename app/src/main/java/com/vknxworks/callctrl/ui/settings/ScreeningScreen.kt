@@ -1,5 +1,6 @@
 package com.vknxworks.callctrl.ui.settings
 
+import com.vknxworks.callctrl.data.ChosenFile
 import android.content.Context
 import android.net.Uri
 import android.widget.Toast
@@ -279,17 +280,21 @@ fun ScreeningScreen() {
 private suspend fun export(context: Context, uri: Uri, json: Boolean) {
     val config = withContext(Dispatchers.IO) { context.container.screening.current() }
     // A file without rules would look as if there were none.
-    if (context.container.screening.file.unreadable.value) return toast(context, R.string.rules_unreadable)
+    suspend fun refused(why: Int) {
+        withContext(Dispatchers.IO) { ChosenFile.deleteIfEmpty(context.contentResolver, uri) }
+        toast(context, why)
+    }
+    if (context.container.screening.file.unreadable.value) return refused(R.string.rules_unreadable)
     val blocked = if (Blocked.canBlock(context)) {
-        (Blocked.listOrNull(context) ?: return toast(context, R.string.screening_export_failed)).map { it.second }.filter { it.isNotBlank() }
+        (Blocked.listOrNull(context) ?: return refused(R.string.screening_export_failed)).map { it.second }.filter { it.isNotBlank() }
     } else {
         emptyList()
     }
     val ok = withContext(Dispatchers.IO) {
         runCatching {
             val text = if (json) ScreeningBackup.toJson(config, blocked) else ScreeningBackup.toCsv(config, blocked)
-            context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.encodeToByteArray()) } != null
-        }.getOrDefault(false)
+            ChosenFile.write(context.contentResolver, uri) { it.write(text.encodeToByteArray()) }
+        }.isSuccess
     }
     toast(context, if (ok) R.string.screening_exported else R.string.screening_export_failed)
 }
