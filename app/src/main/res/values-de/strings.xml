@@ -229,6 +229,7 @@
     <string name="screening_import_sub">Aus einer JSON- oder CSV-Datei von CallCtrl oder einer einfachen Liste zu blockierender Nummern</string>
     <string name="screening_exported">Exportiert</string>
     <string name="screening_export_failed">Datei konnte nicht geschrieben werden</string>
+    <string name="screening_export_not_default">Nicht gespeichert: Sperrliste braucht CallCtrl als Telefon-App</string>
     <string name="screening_import_failed">Diese Datei konnte nicht gelesen werden. Wähle einen JSON- oder CSV-Export von CallCtrl oder eine Liste von Nummern.</string>
     <string name="screening_import_empty">Nichts zu importieren in dieser Datei</string>
     <string name="screening_import_title">Importieren?</string>

@@ -228,6 +228,7 @@
     <string name="screening_import_sub">From a CallCtrl JSON or CSV file, or a plain list of numbers to block</string>
     <string name="screening_exported">Exported</string>
     <string name="screening_export_failed">Couldn\'t write the file</string>
+    <string name="screening_export_not_default">Not saved: blocked numbers need CallCtrl as your phone app</string>
     <string name="screening_import_failed">Couldn\'t read this file. Pick a CallCtrl JSON or CSV export, or a list of numbers.</string>
     <string name="screening_import_empty">Nothing to import in this file</string>
     <string name="screening_import_title">Import?</string>

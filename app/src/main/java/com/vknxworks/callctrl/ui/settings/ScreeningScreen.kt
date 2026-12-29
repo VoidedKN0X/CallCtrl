@@ -286,7 +286,8 @@ private suspend fun export(context: Context, uri: Uri, json: Boolean) {
     }
     if (context.container.screening.file.unreadable.value) return refused(R.string.rules_unreadable)
     val blocked = if (Blocked.canBlock(context)) {
-        (Blocked.listOrNull(context) ?: return refused(R.string.screening_export_failed)).map { it.second }.filter { it.isNotBlank() }
+        // Android only gives this list to the phone app.
+        (Blocked.listOrNull(context) ?: return refused(if (Phone.isDefault(context)) R.string.screening_export_failed else R.string.screening_export_not_default)).map { it.second }.filter { it.isNotBlank() }
     } else {
         emptyList()
     }

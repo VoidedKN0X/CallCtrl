@@ -229,6 +229,7 @@
     <string name="screening_import_sub">Depuis un fichier JSON ou CSV de CallCtrl, ou une simple liste de numéros à bloquer</string>
     <string name="screening_exported">Exporté</string>
     <string name="screening_export_failed">Impossible d\'écrire le fichier</string>
+    <string name="screening_export_not_default">Non enregistré : numéros bloqués réservés à l\'appli Téléphone</string>
     <string name="screening_import_failed">Impossible de lire ce fichier. Choisissez un export JSON ou CSV de CallCtrl, ou une liste de numéros.</string>
     <string name="screening_import_empty">Rien à importer dans ce fichier</string>
     <string name="screening_import_title">Importer ?</string>
