@@ -4,6 +4,15 @@ What changed in each CallCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.15.6 (2026-12-29)
+
+Checked before this release was published, with test copies shrunk like the released one that can't use the network, without a real call and without a crash of CallCtrl. On a Samsung Galaxy S9, with a copy that skips the page asking for permissions and has none: updated from 0.15.5 with the app lock on, the PIN was kept; the lock was turned off and on again, each with a restart. On an Android emulator: not being the phone app, the export of the screening rules said why it can't be made instead of opening Android's file page, and the page of blocked numbers said that Android refuses them; as the phone app it saved the rules as JSON and as CSV; in German at the largest text, the notice before recording calls could be read to its end; "Forgot PIN?" in four languages, in normal and the largest text, upright and on its side, showed its last word and whole buttons; the page behind a list followed a change between light and dark. **Not tried:** a real call, a real finger, a phone with full storage, and on the Galaxy S9 everything named here for the emulator only.
+
+### Fixed
+- The export of the screening rules says why it can't be made before Android asks where to save it. Android gives the list of blocked numbers to the phone app only, and the message now says that.
+- When Android refuses the blocked numbers, CallCtrl says so instead of showing an empty list, and there is no "+" to add one.
+- With the phone on its side, or with large text, a question uses more of the screen and scrolls as a whole, so that a long one can be read to its end. Buttons that don't fit beside each other stand under each other.
+
 ## v0.15.5 (2026-12-27)
 
 Checked before this release was published, with test builds shrunk like the released ones that can't use the network, made-up calls and a made-up note, and without a crash. **On a Samsung Galaxy S9:** updating from 0.15.4 with the app lock on, where the PIN and the note stayed. **With CallCtrl ended by Android while the file page was open:** the settings were saved whole after the PIN; and when they couldn't be read, no new file was left and an earlier one stayed as it was. **On an Android emulator:** the made-up call history exported with a password and opened again into a CSV file; and with CallCtrl ended by Android while the place for that CSV file was chosen, 0.15.4 left an empty file without a word, and 0.15.5 left none and said so. **Only read in the code:** exporting screening rules or blocked numbers that can't be read. **Only in automatic tests:** a file that couldn't be written to its end. **Not tried again,** because nothing in them changed: turning the lock off and on, the fingerprint, languages, large text and the light theme. **Not tried:** real calls.
