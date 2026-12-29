@@ -43,11 +43,18 @@ jobs:
           languages: java-kotlin
           build-mode: manual
 
+      - name: Kotlin that CodeQL knows
+        # CodeQL can't read Kotlin 2.5 yet (github/codeql issue 23167). Only this scan is built with 2.4.21; remove
+        # this step and "--dependency-verification lenient" below once it can.
+        run: |
+          grep -rlE '2\.5\.0' --include='*.kts' --include='libs.versions.toml' . | xargs -r sed -i -E '/[Kk]otlin/s/2\.5\.0/2.4.21/'
+          git --no-pager diff --stat
+
       - name: Build (debug, no secrets)
         run: |
           chmod +x gradlew
           # CI and GITHUB_ACTIONS unset: without the release secrets the build would otherwise refuse to configure.
-          env -u CI -u GITHUB_ACTIONS ./gradlew --no-daemon --no-build-cache assembleDebug
+          env -u CI -u GITHUB_ACTIONS ./gradlew --no-daemon --no-build-cache --dependency-verification lenient assembleDebug
 
       - uses: github/codeql-action/analyze@f3bbb05694c2f74569081c28664c0866d64dec21 # v4.39.3
         with:
