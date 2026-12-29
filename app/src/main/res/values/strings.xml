@@ -156,6 +156,8 @@
     <string name="block_number">Block a number</string>
     <string name="blocked_empty">No blocked numbers</string>
     <string name="blocked_empty_body">Block a number here, or from a call in Recents.</string>
+    <string name="blocked_refused">Blocked numbers can\'t be shown</string>
+    <string name="blocked_refused_body">Android shows them to the phone app only. Make CallCtrl your phone app to see and change them.</string>
     <string name="blocked_footer">Your phone blocks these numbers for every app: calls don\'t ring and texts don\'t arrive.</string>
     <!-- Call screening -->
     <string name="ch_screened">Screened calls</string>

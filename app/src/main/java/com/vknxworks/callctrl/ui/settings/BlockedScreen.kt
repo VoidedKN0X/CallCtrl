@@ -40,16 +40,20 @@ fun BlockedScreen() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var list by remember { mutableStateOf<List<Pair<Long, String>>?>(null) }
+    var refused by remember { mutableStateOf(false) }
     var version by remember { mutableIntStateOf(0) }
     var adding by remember { mutableStateOf(false) }
-    LaunchedEffect(version) { list = Blocked.list(context) }
+    LaunchedEffect(version) { Blocked.listOrNull(context).let { refused = it == null; list = it } }
 
     Column(Modifier.fillMaxSize()) {
         ScreenTopBar(stringResource(R.string.blocked_numbers), actions = {
             CtrlSquareButton(Icons.Outlined.Add, stringResource(R.string.block_number), onClick = { adding = true })
         })
         val l = list
-        if (l != null && l.isEmpty()) {
+        if (refused) {
+            // Not the same as "none": Android only shows them to the phone app.
+            MessageView(Icons.Outlined.Block, stringResource(R.string.blocked_refused), stringResource(R.string.blocked_refused_body))
+        } else if (l != null && l.isEmpty()) {
             MessageView(Icons.Outlined.Block, stringResource(R.string.blocked_empty), stringResource(R.string.blocked_empty_body))
         } else if (l != null) {
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {

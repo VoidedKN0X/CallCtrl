@@ -157,6 +157,8 @@
     <string name="block_number">Bloquer un numéro</string>
     <string name="blocked_empty">Aucun numéro bloqué</string>
     <string name="blocked_empty_body">Bloquez un numéro ici, ou depuis un appel dans Récents.</string>
+    <string name="blocked_refused">Impossible d\'afficher les numéros bloqués</string>
+    <string name="blocked_refused_body">Android ne les montre qu\'à l\'appli Téléphone. Choisissez CallCtrl comme appli Téléphone pour les voir et les modifier.</string>
     <string name="blocked_footer">Votre téléphone bloque ces numéros pour toutes les applis : les appels ne sonnent pas et les SMS n\'arrivent pas.</string>
     <!-- Call screening -->
     <string name="ch_screened">Appels filtrés</string>

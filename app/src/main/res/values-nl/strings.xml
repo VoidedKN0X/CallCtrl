@@ -148,6 +148,8 @@
     <string name="block_number">Een nummer blokkeren</string>
     <string name="blocked_empty">Geen geblokkeerde nummers</string>
     <string name="blocked_empty_body">Blokkeer hier een nummer, of vanuit een oproep in Recent.</string>
+    <string name="blocked_refused">Geblokkeerde nummers kunnen niet getoond worden</string>
+    <string name="blocked_refused_body">Android toont ze alleen aan de telefoon-app. Maak van CallCtrl je telefoon-app om ze te zien en te wijzigen.</string>
     <string name="blocked_footer">Je telefoon blokkeert deze nummers voor elke app: oproepen rinkelen niet en sms\'en komen niet toe.</string>
     <!-- Call screening -->
     <string name="ch_screened">Gescreende oproepen</string>

@@ -200,12 +200,10 @@ fun ScreeningScreen() {
 
             Group(stringResource(R.string.screening_backup), footer = stringResource(R.string.screening_backup_footer)) {
                 GroupRow(stringResource(R.string.screening_export_json), icon = Icons.Outlined.FileUpload, onClick = {
-                    AppLock.expectReturn()
-                    runCatching { exportJson.launch("CallCtrl-screening.json") }
+                    scope.launch { if (exportable(context)) { AppLock.expectReturn(); runCatching { exportJson.launch("CallCtrl-screening.json") } } }
                 })
                 GroupRow(stringResource(R.string.screening_export_csv), icon = Icons.Outlined.FileUpload, onClick = {
-                    AppLock.expectReturn()
-                    runCatching { exportCsv.launch("CallCtrl-screening.csv") }
+                    scope.launch { if (exportable(context)) { AppLock.expectReturn(); runCatching { exportCsv.launch("CallCtrl-screening.csv") } } }
                 })
                 GroupRow(stringResource(R.string.screening_import), stringResource(R.string.screening_import_sub), icon = Icons.Outlined.FileDownload, onClick = {
                     AppLock.expectReturn()
@@ -277,6 +275,21 @@ fun ScreeningScreen() {
     }
 }
 
+/** Before Android's file page opens: what would stop the export says so, and no file is chosen for nothing. */
+private suspend fun exportable(context: Context): Boolean {
+    withContext(Dispatchers.IO) { context.container.screening.current() }
+    val why = when {
+        context.container.screening.file.unreadable.value -> R.string.rules_unreadable
+        !Blocked.canBlock(context) || Blocked.listOrNull(context) != null -> return true
+        else -> noBlockedList(context)
+    }
+    toast(context, why)
+    return false
+}
+
+/** Android only gives the list of blocked numbers to the phone app. */
+private fun noBlockedList(context: Context): Int = if (Phone.isDefault(context)) R.string.screening_export_failed else R.string.screening_export_not_default
+
 private suspend fun export(context: Context, uri: Uri, json: Boolean) {
     val config = withContext(Dispatchers.IO) { context.container.screening.current() }
     // A file without rules would look as if there were none.
@@ -286,8 +299,7 @@ private suspend fun export(context: Context, uri: Uri, json: Boolean) {
     }
     if (context.container.screening.file.unreadable.value) return refused(R.string.rules_unreadable)
     val blocked = if (Blocked.canBlock(context)) {
-        // Android only gives this list to the phone app.
-        (Blocked.listOrNull(context) ?: return refused(if (Phone.isDefault(context)) R.string.screening_export_failed else R.string.screening_export_not_default)).map { it.second }.filter { it.isNotBlank() }
+        (Blocked.listOrNull(context) ?: return refused(noBlockedList(context))).map { it.second }.filter { it.isNotBlank() }
     } else {
         emptyList()
     }
