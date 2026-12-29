@@ -47,7 +47,8 @@ fun BlockedScreen() {
 
     Column(Modifier.fillMaxSize()) {
         ScreenTopBar(stringResource(R.string.blocked_numbers), actions = {
-            CtrlSquareButton(Icons.Outlined.Add, stringResource(R.string.block_number), onClick = { adding = true })
+            // Android wouldn't take a number either then.
+            if (!refused) CtrlSquareButton(Icons.Outlined.Add, stringResource(R.string.block_number), onClick = { adding = true })
         })
         val l = list
         if (refused) {
