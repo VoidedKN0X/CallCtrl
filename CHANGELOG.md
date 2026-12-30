@@ -6,11 +6,13 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v0.15.7 (2026-12-30)
 
-CHECKED
+Checked before this release was published, with test copies that can't use the network, without a crash of CallCtrl and without a real call. **On a Samsung Galaxy S9,** with copies shrunk like the released one and without access to calls and contacts: updated from 0.15.6 with the app lock on, where the PIN was kept; the app lock turned off and on again, each with a restart; the keypad at the largest text upright, and on its side at the largest and at the normal text. **On an Android emulator,** with such copies: the keypad with matching contacts, before and after. **On an Android emulator,** with copies that measure every page, made-up contacts and made-up calls: German and French at the largest text upright, German on its side at the largest and at the normal text, with questions and menus open; and the call page with made-up calls drawn on it: ringing, talking, with the keypad and with two calls. **Not tried:** a real call, two SIM cards, a recording, and a real finger.
+
+**Correction:** the text of 0.15.6 says that "Forgot PIN?" showed its last word in four languages, in normal and the largest text, upright and on its side. For that version the end had not been proven then, and in normal size it had run in English only. It was seen afterwards, with a shrunk copy of that version, on a Samsung Galaxy S9: the last letter and both whole buttons in all four languages, in both sizes, upright and on its side.
 
 ### Fixed
 - **With large text or the phone on its side, menus and lists at the bottom of the screen scroll to their last row,** such as where a call's sound goes, the SIM to call with, and a recording's or speed dial's menu.
-- On the keypad, "Add to contacts" and "Message" keep their height when contacts match the digits typed; they were squeezed flat below three matches. With little room, the matches scroll.
+- On the keypad, "Add to contacts" and "Message" keep their height when contacts match the digits typed; they were squeezed flat below three matches. With little room, the matches scroll. Their words get a second line.
 - **With the phone on its side, the keypad stands beside the number, and during a call the buttons beside the caller.** The lowest row of keys, the call button and "End call" were below the edge of the screen.
 - In quiet mode, with large text, the days of the week stand in two rows, so that their names can be read.
 - With large text, names, numbers, notes and settings get more lines instead of ending in dots.
