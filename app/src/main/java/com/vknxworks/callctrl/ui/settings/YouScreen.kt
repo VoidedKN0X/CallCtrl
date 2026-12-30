@@ -1,5 +1,6 @@
 package com.vknxworks.callctrl.ui.settings
 
+import com.vknxworks.callctrl.ui.components.textLines
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -134,7 +135,7 @@ fun YouScreen() {
                     Text(
                         deviceName.ifBlank { stringResource(R.string.you_this_phone) },
                         style = MaterialTheme.typography.headlineSmall,
-                        maxLines = 2,
+                        maxLines = textLines(2),
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(

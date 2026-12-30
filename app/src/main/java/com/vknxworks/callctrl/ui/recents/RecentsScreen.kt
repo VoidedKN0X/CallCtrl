@@ -1,5 +1,8 @@
 package com.vknxworks.callctrl.ui.recents
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import com.vknxworks.callctrl.ui.components.textLines
 import com.vknxworks.callctrl.ui.theme.PulseRingHero
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -339,7 +342,7 @@ private fun CallRow(g: CallGroup, recorded: Boolean, noted: Boolean, onOpen: () 
                 title + if (g.calls.size > 1) "  (${g.calls.size})" else "",
                 style = MaterialTheme.typography.bodyLarge,
                 color = if (e.missed) CtrlColors.Error else CtrlColors.Text,
-                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                maxLines = textLines(1), overflow = TextOverflow.Ellipsis,
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(typeIcon(e), null, Modifier.size(14.dp), tint = if (e.missed) CtrlColors.Error else CtrlColors.Muted)
@@ -354,7 +357,7 @@ private fun CallRow(g: CallGroup, recorded: Boolean, noted: Boolean, onOpen: () 
                 }
                 Text(
                     listOfNotNull(caller.label.takeIf { caller.name != null }, whenText(context, e.date)).joinToString(" · "),
-                    style = CtrlType.Data, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    style = CtrlType.Data, color = CtrlColors.Muted, maxLines = textLines(1), overflow = TextOverflow.Ellipsis,
                 )
             }
         }
@@ -415,7 +418,7 @@ private fun CallDetails(g: CallGroup, recordings: List<Recording>, onPlay: (Reco
                     ContactAvatar(title, caller.photoUri, size = 56.dp)
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(title, style = MaterialTheme.typography.titleLarge, maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
                         if (!e.hidden && (caller.name != null || e.cachedName != null)) {
                             Text(listOfNotNull(caller.label, Phone.format(context, e.number)).joinToString(" · "), style = CtrlType.Data, color = CtrlColors.Muted)
                         }
@@ -588,7 +591,7 @@ private fun ReminderSheet(onDismiss: () -> Unit, onPick: (Long) -> Unit) {
         ).mapNotNull { (choice, label) -> ReminderTimes.at(choice, now)?.let { label to it } }
     }
     CtrlBottomSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.navigationBarsPadding().padding(bottom = 12.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 12.dp)) {
             Text(stringResource(R.string.remind_call_back), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
             options.forEach { (label, at) ->
                 GroupRow(

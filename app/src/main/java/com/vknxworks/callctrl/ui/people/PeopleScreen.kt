@@ -1,5 +1,8 @@
 package com.vknxworks.callctrl.ui.people
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import com.vknxworks.callctrl.ui.components.textLines
 import com.vknxworks.callctrl.ui.theme.pulseBackground
 import android.content.Intent
 import android.provider.ContactsContract
@@ -149,7 +152,7 @@ fun PeopleScreen() {
 
     choose?.let { p ->
         CtrlBottomSheet(onDismissRequest = { choose = null }) {
-            Column(Modifier.navigationBarsPadding().padding(bottom = 12.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 12.dp)) {
                 Text(p.name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
                 p.phones.forEach { ph ->
                     GroupRow(
@@ -190,11 +193,11 @@ private fun PersonRow(p: Person, onTap: () -> Unit, onLong: () -> Unit) {
         ContactAvatar(p.name, p.photoUri)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(p.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(p.name, style = MaterialTheme.typography.bodyLarge, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
             val first = p.phones.firstOrNull { it.primary } ?: p.phones.first()
             Text(
                 Phone.format(context, first.number) + if (p.phones.size > 1) "  +${p.phones.size - 1}" else "",
-                style = CtrlType.Data, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = CtrlType.Data, color = CtrlColors.Muted, maxLines = textLines(1), overflow = TextOverflow.Ellipsis,
             )
         }
         if (p.starred) Icon(Icons.Outlined.Star, null, Modifier.size(18.dp), tint = CtrlColors.Muted)

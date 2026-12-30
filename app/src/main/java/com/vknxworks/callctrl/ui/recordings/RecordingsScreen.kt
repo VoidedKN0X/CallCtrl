@@ -1,5 +1,8 @@
 package com.vknxworks.callctrl.ui.recordings
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import com.vknxworks.callctrl.ui.components.textLines
 import android.content.Context
 import android.content.Intent
 import android.media.MediaPlayer
@@ -140,14 +143,14 @@ private fun RecordingRow(r: Recording, onClick: () -> Unit) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 recordingTitle(context, r) + if (m.part > 1) " · " + context.getString(R.string.rec_part, m.part) else "",
-                style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.bodyLarge, maxLines = textLines(1), overflow = TextOverflow.Ellipsis,
             )
             Text(
                 listOf(
                     DateUtils.formatDateTime(context, m.startedAt, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_ABBREV_ALL),
                     m.format,
                 ).joinToString(" · "),
-                style = CtrlType.Data, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = CtrlType.Data, color = CtrlColors.Muted, maxLines = textLines(1), overflow = TextOverflow.Ellipsis,
             )
         }
         if (m.durationMs > 0) Text(formatDuration(m.durationMs / 1000), style = CtrlType.Data, color = CtrlColors.Muted)
@@ -197,9 +200,9 @@ fun RecordingSheet(r: Recording, onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
     var confirmDelete by remember { mutableStateOf(false) }
     CtrlBottomSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.navigationBarsPadding().padding(bottom = 12.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 12.dp)) {
             Column(Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) {
-                Text(recordingTitle(context, r), style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(recordingTitle(context, r), style = MaterialTheme.typography.titleLarge, maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
                 Text(
                     DateUtils.formatDateTime(context, r.meta.startedAt, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_ABBREV_ALL) +
                         if (r.meta.part > 1) " · " + context.getString(R.string.rec_part, r.meta.part) else "",

@@ -1,5 +1,7 @@
 package com.vknxworks.callctrl.ui.dialer
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -94,7 +96,7 @@ fun CallConfirmDialog() {
 @Composable
 fun SimSheet(accounts: List<CallAccount>, onDismiss: () -> Unit, onPick: (CallAccount) -> Unit) {
     CtrlBottomSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.navigationBarsPadding().padding(bottom = 12.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 12.dp)) {
             Text(stringResource(R.string.choose_sim), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
             accounts.forEach { a ->
                 GroupRow(a.label, icon = Icons.Outlined.SimCard, iconTint = if (a.color != 0) Color(a.color) else CtrlColors.Text, onClick = { onPick(a) })

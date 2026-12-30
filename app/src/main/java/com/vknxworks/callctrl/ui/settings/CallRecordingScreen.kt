@@ -1,5 +1,6 @@
 package com.vknxworks.callctrl.ui.settings
 
+import com.vknxworks.callctrl.ui.components.textLines
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.clickable
@@ -321,7 +322,7 @@ private fun ContactPicker(initial: List<SelectedContact>, onDismiss: () -> Unit,
                                 colors = CheckboxDefaults.colors(checkedColor = CtrlColors.Accent, checkmarkColor = CtrlColors.OnAccent, uncheckedColor = CtrlColors.Muted),
                             )
                             Spacer(Modifier.width(8.dp))
-                            Text(p.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(p.name, style = MaterialTheme.typography.bodyLarge, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }

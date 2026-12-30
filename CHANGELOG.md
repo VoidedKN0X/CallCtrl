@@ -4,6 +4,17 @@ What changed in each CallCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.15.7 (2026-12-30)
+
+CHECKED
+
+### Fixed
+- **With large text or the phone on its side, menus and lists at the bottom of the screen scroll to their last row,** such as where a call's sound goes, the SIM to call with, and a recording's or speed dial's menu.
+- On the keypad, "Add to contacts" and "Message" keep their height when contacts match the digits typed; they were squeezed flat below three matches. With little room, the matches scroll.
+- **With the phone on its side, the keypad stands beside the number, and during a call the buttons beside the caller.** The lowest row of keys, the call button and "End call" were below the edge of the screen.
+- In quiet mode, with large text, the days of the week stand in two rows, so that their names can be read.
+- With large text, names, numbers, notes and settings get more lines instead of ending in dots.
+
 ## v0.15.6 (2026-12-29)
 
 Checked before this release was published, with test copies shrunk like the released one that can't use the network, without a real call and without a crash of CallCtrl. On a Samsung Galaxy S9, with a copy that skips the page asking for permissions and has none: updated from 0.15.5 with the app lock on, the PIN was kept; the lock was turned off and on again, each with a restart. On an Android emulator: not being the phone app, the export of the screening rules said why it can't be made instead of opening Android's file page, and the page of blocked numbers said that Android refuses them; as the phone app it saved the rules as JSON and as CSV; in German at the largest text, the notice before recording calls could be read to its end; "Forgot PIN?" in four languages, in normal and the largest text, upright and on its side, showed its last word and whole buttons; the page behind a list followed a change between light and dark. **Not tried:** a real call, a real finger, a phone with full storage, and on the Galaxy S9 everything named here for the emulator only.

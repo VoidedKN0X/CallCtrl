@@ -1,5 +1,6 @@
 package com.vknxworks.callctrl.ui.settings
 
+import com.vknxworks.callctrl.ui.components.textLines
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -262,7 +263,7 @@ fun SpeedDialScreen() {
         val key: Int = menuKey
         val entry = settings.speedDial.firstOrNull { it.key == key }
         CtrlBottomSheet(onDismissRequest = { menu = null }) {
-            Column(Modifier.navigationBarsPadding().padding(bottom = 12.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 12.dp)) {
                 Text(stringResource(R.string.speed_dial_key_title, key), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
                 GroupRow(stringResource(R.string.speed_dial_pick_contact), icon = Icons.Outlined.Contacts, onClick = {
                     menu = null
@@ -336,7 +337,7 @@ fun DeclineMessagesScreen() {
     if (menuIndex != null && menuIndex in shown.indices) {
         val index: Int = menuIndex
         CtrlBottomSheet(onDismissRequest = { menu = null }) {
-            Column(Modifier.navigationBarsPadding().padding(bottom = 12.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 12.dp)) {
                 Text(shown[index], style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
                 GroupRow(stringResource(R.string.decline_messages_edit), icon = Icons.Outlined.Edit, onClick = { menu = null; editing = index })
                 GroupRow(stringResource(R.string.decline_messages_delete), icon = Icons.Outlined.Delete, iconTint = CtrlColors.Error, titleColor = CtrlColors.Error, onClick = {
@@ -393,7 +394,12 @@ fun QuietModeScreen() {
                 GroupChoice(stringResource(R.string.quiet_until), times, quiet.endMinute, fallbackLabel = QuietRules.clock(quiet.endMinute)) { m -> set { it.copy(endMinute = m) } }
             }
             Group(stringResource(R.string.quiet_days), footer = stringResource(R.string.quiet_days_footer)) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                // Seven beside each other are too narrow for a day's name in large text: then four, and three below.
+                val inRow = if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f) 4 else 7
+                androidx.compose.foundation.layout.FlowRow(
+                    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp), maxItemsInEachRow = inRow,
+                ) {
                     for (day in 1..7) {
                         val on = day in quiet.days
                         val name = DayOfWeek.of(day).getDisplayName(TextStyle.SHORT, Locale.getDefault())
@@ -408,7 +414,7 @@ fun QuietModeScreen() {
                                     set { q -> q.copy(days = if (day in q.days) q.days - day else q.days + day) }
                                 },
                             contentAlignment = Alignment.Center,
-                        ) { Text(name, style = MaterialTheme.typography.labelLarge, color = if (on) CtrlColors.OnAccent else CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        ) { Text(name, style = MaterialTheme.typography.labelLarge, color = if (on) CtrlColors.OnAccent else CtrlColors.Text, maxLines = textLines(1), overflow = TextOverflow.Ellipsis) }
                     }
                 }
             }

@@ -1,5 +1,6 @@
 package com.vknxworks.callctrl.calls
 
+import com.vknxworks.callctrl.ui.components.textLines
 import com.vknxworks.callctrl.ui.theme.pulseBackground
 import android.content.Intent
 import android.os.SystemClock
@@ -11,6 +12,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -104,10 +107,11 @@ fun InCallScreen(calls: List<CallInfo>, ended: CallInfo?) {
     }
     Box(Modifier.fillMaxSize().pulseBackground()) {
         val other = calls.firstOrNull { it.call != main.call && !it.ended }
-        Column(
-            Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = Gutter, vertical = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
+        val window = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize
+        // On its side a phone is too low for the caller above the buttons: "End call" would be off the screen.
+        val beside = with(androidx.compose.ui.platform.LocalDensity.current) { window.height.toDp() } < 480.dp && window.width > window.height
+
+        val caller: @Composable ColumnScope.() -> Unit = {
             // State and SIM
             SectionLabel(stateText(main, isEnded = main === ended), color = if (main.ringing) CtrlColors.AccentText else CtrlColors.Muted)
             main.accountLabel?.let {
@@ -127,7 +131,7 @@ fun InCallScreen(calls: List<CallInfo>, ended: CallInfo?) {
                     else main.caller.name ?: main.number?.let { Phone.format(context, it) } ?: stringResource(R.string.unknown_caller),
                     style = MaterialTheme.typography.headlineMedium,
                     textAlign = TextAlign.Center,
-                    maxLines = 2,
+                    maxLines = textLines(2),
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (main.caller.name != null && main.number != null) {
@@ -143,9 +147,9 @@ fun InCallScreen(calls: List<CallInfo>, ended: CallInfo?) {
                 }
             } else {
                 Spacer(Modifier.height(12.dp))
-                Text(main.title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(main.title, style = MaterialTheme.typography.titleLarge, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.height(8.dp))
-                Text(dtmf.ifEmpty { " " }, style = CtrlType.Readout, color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(dtmf.ifEmpty { " " }, style = CtrlType.Readout, color = CtrlColors.Text, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
             }
 
             // Call recording: the red bar with the time while recording (tap to stop), or the Record button.
@@ -158,9 +162,9 @@ fun InCallScreen(calls: List<CallInfo>, ended: CallInfo?) {
                 Spacer(Modifier.height(18.dp))
                 SecondCall(other)
             }
+        }
 
-            Spacer(Modifier.weight(1f))
-
+        val buttons: @Composable ColumnScope.() -> Unit = {
             when {
                 main === ended || main.ended -> Unit
                 main.ringing -> Incoming(main, onReplies = { replies = true })
@@ -173,6 +177,7 @@ fun InCallScreen(calls: List<CallInfo>, ended: CallInfo?) {
                         },
                         onKeyUp = { CallManager.stopDtmf(main.call) },
                         modifier = Modifier.widthIn(max = 420.dp),
+                        keyHeight = if (beside) 54.dp else 64.dp,
                     )
                     Spacer(Modifier.height(12.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -201,6 +206,22 @@ fun InCallScreen(calls: List<CallInfo>, ended: CallInfo?) {
                     Spacer(Modifier.height(20.dp))
                     EndButton { CallManager.hangUp(main.call) }
                 }
+            }
+        }
+
+        val room = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = Gutter, vertical = if (beside) 8.dp else 16.dp)
+        if (beside) {
+            Row(room, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()), Arrangement.Center, Alignment.CenterHorizontally) { caller() }
+                // Choosing a SIM scrolls by itself, and one scroller inside another isn't allowed.
+                val scroll = if (main.choosingSim) Modifier else Modifier.verticalScroll(rememberScrollState())
+                Column(Modifier.weight(1f).fillMaxHeight().then(scroll), Arrangement.Center, Alignment.CenterHorizontally) { buttons() }
+            }
+        } else {
+            Column(room, horizontalAlignment = Alignment.CenterHorizontally) {
+                // The buttons get their room first; a long name in large text scrolls above them.
+                Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) { caller() }
+                buttons()
             }
         }
     }
@@ -347,7 +368,11 @@ private fun Control(icon: ImageVector, label: String, on: Boolean, modifier: Mod
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Icon(icon, null, Modifier.size(24.dp), tint = fg)
-        Text(label, style = MaterialTheme.typography.labelMedium, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // Three beside each other: a long word ("Zusammenführen") would break in the largest text.
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density, density.fontScale.coerceAtMost(1.2f))) {
+            Text(label, Modifier.padding(horizontal = 6.dp), style = MaterialTheme.typography.labelMedium, color = fg, maxLines = if (density.fontScale >= 1.3f) 3 else 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+        }
     }
 }
 
@@ -431,7 +456,7 @@ private fun SecondCall(other: CallInfo) {
         Icon(Icons.Outlined.PhoneInTalk, null, Modifier.size(22.dp), tint = if (other.ringing) CtrlColors.AccentText else CtrlColors.Muted)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(other.caller.name ?: other.number?.let { Phone.format(context, it) } ?: stringResource(R.string.unknown_caller), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(other.caller.name ?: other.number?.let { Phone.format(context, it) } ?: stringResource(R.string.unknown_caller), style = MaterialTheme.typography.bodyLarge, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
             Text(stringResource(if (other.ringing) R.string.state_waiting else R.string.state_held), style = CtrlType.Data, color = CtrlColors.Muted)
         }
         if (other.ringing) {
@@ -477,7 +502,7 @@ private fun QuickReplies(onDismiss: () -> Unit, onSend: (String) -> Unit) {
         )
     }
     CtrlBottomSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.navigationBarsPadding().padding(bottom = 12.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 12.dp)) {
             Text(stringResource(R.string.reply_with_message), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
             canned.forEach { r -> GroupRow(r, onClick = { onSend(r) }) }
             GroupRow(stringResource(R.string.reply_custom), onClick = { custom = true })
@@ -502,7 +527,7 @@ private fun RouteSheet(audio: CallAudioState?, onDismiss: () -> Unit, onPick: (I
         if ((mask and CallAudioState.ROUTE_BLUETOOTH) != 0) add(Triple(CallAudioState.ROUTE_BLUETOOTH, Icons.Outlined.Bluetooth, R.string.route_bluetooth))
     }
     CtrlBottomSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.navigationBarsPadding().padding(bottom = 12.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 12.dp)) {
             options.forEach { (route, icon, label) ->
                 GroupRow(
                     stringResource(label) + if (route == CallAudioState.ROUTE_BLUETOOTH) audio?.activeBluetoothDevice?.let { d -> runCatching { " · " + d.name }.getOrDefault("") }.orEmpty() else "",

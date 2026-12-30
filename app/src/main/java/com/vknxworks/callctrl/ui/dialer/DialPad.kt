@@ -89,9 +89,14 @@ fun DialPad(
                             },
                         contentAlignment = Alignment.Center,
                     ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(digit.toString(), style = CtrlType.Key, color = CtrlColors.Text)
-                            if (letters.isNotEmpty()) Text(letters, style = CtrlType.Label.copy(fontSize = 10.sp), color = CtrlColors.Muted)
+                        // The digits are large already: they grow only as far as the key is high, or the letters under them are cut off.
+                        val density = androidx.compose.ui.platform.LocalDensity.current
+                        val scale = density.fontScale.coerceAtMost(((keyHeight - 6.dp) / 48.dp).coerceAtLeast(1f))
+                        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density, scale)) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(digit.toString(), style = CtrlType.Key, color = CtrlColors.Text)
+                                if (letters.isNotEmpty()) Text(letters, style = CtrlType.Label.copy(fontSize = 10.sp), color = CtrlColors.Muted)
+                            }
                         }
                     }
                 }
