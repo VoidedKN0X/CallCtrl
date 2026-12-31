@@ -4,6 +4,12 @@ What changed in each CallCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.15.8 (2026-12-31)
+
+### Fixed
+- **With the phone on its side, what you type in the search fields under "Recents" and "Contacts" stays in sight.** It stood behind the keyboard. The title makes room for it while the keyboard is open.
+- **While you type in a question, the field stays in sight and the buttons come right after it.** Before, they were behind the keyboard, with large text and with the phone on its side.
+
 ## v0.15.7 (2026-12-30)
 
 Checked before this release was published, with test copies that can't use the network, without a crash of CallCtrl and without a real call. **On a Samsung Galaxy S9,** with copies shrunk like the released one and without access to calls and contacts: updated from 0.15.6 with the app lock on, where the PIN was kept; the app lock turned off and on again, each with a restart; the keypad at the largest text upright, and on its side at the largest and at the normal text. **On an Android emulator,** with such copies: the keypad with matching contacts, before and after. **On an Android emulator,** with copies that measure every page, made-up contacts and made-up calls: German and French at the largest text upright, German on its side at the largest and at the normal text, with questions and menus open; and the call page with made-up calls drawn on it: ringing, talking, with the keypad and with two calls. **Not tried:** a real call, two SIM cards, a recording, and a real finger.
