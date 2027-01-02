@@ -222,7 +222,7 @@
     <string name="screening_import_sub">Uit een JSON- of CSV-bestand van CallCtrl, of een gewone lijst met te blokkeren nummers</string>
     <string name="screening_exported">Geëxporteerd</string>
     <string name="screening_export_failed">Het bestand kon niet geschreven worden</string>
-    <string name="screening_export_not_default">Niet bewaard: blokkeerlijst vraagt CallCtrl als telefoon-app</string>
+    <string name="screening_export_not_default">Niet bewaard: CallCtrl is niet je telefoon-app</string>
     <string name="screening_import_failed">Dit bestand kon niet gelezen worden. Kies een JSON- of CSV-export van CallCtrl, of een lijst met nummers.</string>
     <string name="screening_import_empty">Niets om te importeren in dit bestand</string>
     <string name="screening_import_title">Importeren?</string>

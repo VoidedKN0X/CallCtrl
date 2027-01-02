@@ -509,7 +509,7 @@ private fun QuickReplies(onDismiss: () -> Unit, onSend: (String) -> Unit) {
         }
     }
     if (custom) {
-        NameDialog(stringResource(R.string.reply_custom), "", confirm = stringResource(R.string.send), onDismiss = { custom = false }) { text ->
+        NameDialog(stringResource(R.string.reply_custom), "", confirm = stringResource(R.string.send), max = 300, onDismiss = { custom = false }) { text ->
             custom = false
             if (text.isNotBlank()) onSend(text)
         }
